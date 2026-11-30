@@ -3,7 +3,7 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { BulletinsReadBulletinsData, BulletinsReadBulletinsResponse, BulletinsCreateBulletinData, BulletinsCreateBulletinResponse, BulletinsReadBulletinData, BulletinsReadBulletinResponse, BulletinsUpdateBulletinData, BulletinsUpdateBulletinResponse, BulletinsUploadBulletinAssetData, BulletinsUploadBulletinAssetResponse, HelloHelloWorldResponse, ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, MenusReadMyMenuTreeResponse, PageDatabaseMesDictionaryReadMesTablesData, PageDatabaseMesDictionaryReadMesTablesResponse, PageDatabaseMesDictionaryReadMesColumnsData, PageDatabaseMesDictionaryReadMesColumnsResponse, PageDatabaseTtDictionaryReadTtTablesData, PageDatabaseTtDictionaryReadTtTablesResponse, PageDatabaseTtDictionaryReadTtColumnsData, PageDatabaseTtDictionaryReadTtColumnsResponse, PageErpItemReadonlyItemSqlData, PageErpItemReadonlyItemSqlResponse, PageErpItemReadonlyReadItemsData, PageErpItemReadonlyReadItemsResponse, PageErpItemReadonlyReadItemDetailData, PageErpItemReadonlyReadItemDetailResponse, PageErpItemReadonlyItemOptionsResponse, PageErpItemReadonlyExportItemsData, PageErpItemReadonlyExportItemsResponse, PageErpMenuReadonlyReadErpMenuData, PageErpMenuReadonlyReadErpMenuResponse, PageErpSlipReadonlyReadErpSlipsResponse, PageErpWoReadonlyReadErpWoSqlData, PageErpWoReadonlyReadErpWoSqlResponse, PageErpWoReadonlyReadErpWoOptionsResponse, PageErpWoReadonlyReadErpWoDetailData, PageErpWoReadonlyReadErpWoDetailResponse, PageErpWoReadonlyReadErpWoMaterialsData, PageErpWoReadonlyReadErpWoMaterialsResponse, PageErpWoReadonlyReadErpWoData, PageErpWoReadonlyReadErpWoResponse, PageHrUserReportReadUserReportResponse, PageMesInspectionQueryReadInspectionLotData, PageMesInspectionQueryReadInspectionLotResponse, PageMesInspectionQueryReadInspectionFormsResponse, PageMesInspectionQueryReadInspectionSheetsData, PageMesInspectionQueryReadInspectionSheetsResponse, PageMesInspectionQueryReadInspectionMeasurementsData, PageMesInspectionQueryReadInspectionMeasurementsResponse, PageMesInspectionQueryReadInspectionParametersData, PageMesInspectionQueryReadInspectionParametersResponse, PageMesInspectionQueryReadInspectionSqlData, PageMesInspectionQueryReadInspectionSqlResponse, PageMesInspectionQueryExportInspectionMeasurementsData, PageMesInspectionQueryExportInspectionMeasurementsResponse, PageMesUserReportReadMesUserReportSqlData, PageMesUserReportReadMesUserReportSqlResponse, PageMesUserReportReadMesUserReportData, PageMesUserReportReadMesUserReportResponse, PageMesUserReportReadMesUserReportOptionsResponse, PageMesWoReportReadMesWoReportSqlData, PageMesWoReportReadMesWoReportSqlResponse, PageMesWoReportReadMesWoReportData, PageMesWoReportReadMesWoReportResponse, PageMesWoReportReadMesWoReportOptionsResponse, PageMesWorkReportReadMesWorkReportSqlData, PageMesWorkReportReadMesWorkReportSqlResponse, PageMesWorkReportReadMesWorkReportOptionsResponse, PageMesWorkReportExportMesWorkReportData, PageMesWorkReportExportMesWorkReportResponse, PageMesWorkReportReadMesWorkReportDetailsData, PageMesWorkReportReadMesWorkReportDetailsResponse, PageMesWorkReportReadMesWorkReportData, PageMesWorkReportReadMesWorkReportResponse, PageSystemMenusReadMenusData, PageSystemMenusReadMenusResponse, PageSystemMenusCreateMenuData, PageSystemMenusCreateMenuResponse, PageSystemMenusReadMenuData, PageSystemMenusReadMenuResponse, PageSystemMenusUpdateMenuData, PageSystemMenusUpdateMenuResponse, PageSystemMenusDeleteMenuData, PageSystemMenusDeleteMenuResponse, PageSystemRoleReportReadRoleReportResponse, PageTodoReportReadTodoReportResponse, PageTodosReadTodosData, PageTodosReadTodosResponse, PageTodosCreateTodoData, PageTodosCreateTodoResponse, PageTodosReadTodoData, PageTodosReadTodoResponse, PageTodosUpdateTodoData, PageTodosUpdateTodoResponse, PageTodosDeleteTodoData, PageTodosDeleteTodoResponse, PrivateCreateUserData, PrivateCreateUserResponse, PublicBulletinsReadPublicBulletinsData, PublicBulletinsReadPublicBulletinsResponse, PublicBulletinsReadPublicBulletinData, PublicBulletinsReadPublicBulletinResponse, PublicBulletinsReadPublicBulletinAssetData, PublicBulletinsReadPublicBulletinAssetResponse, TestReadHelloResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
+import type { BulletinsReadBulletinsData, BulletinsReadBulletinsResponse, BulletinsCreateBulletinData, BulletinsCreateBulletinResponse, BulletinsReadBulletinData, BulletinsReadBulletinResponse, BulletinsUpdateBulletinData, BulletinsUpdateBulletinResponse, BulletinsUploadBulletinAssetData, BulletinsUploadBulletinAssetResponse, HelloHelloWorldResponse, ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, MenusReadMyMenuTreeResponse, PageDatabaseMesDictionaryReadMesTablesData, PageDatabaseMesDictionaryReadMesTablesResponse, PageDatabaseMesDictionaryReadMesColumnsData, PageDatabaseMesDictionaryReadMesColumnsResponse, PageDatabaseTtDictionaryReadTtTablesData, PageDatabaseTtDictionaryReadTtTablesResponse, PageDatabaseTtDictionaryReadTtColumnsData, PageDatabaseTtDictionaryReadTtColumnsResponse, PageErpItemReadonlyItemSqlData, PageErpItemReadonlyItemSqlResponse, PageErpItemReadonlyReadItemsData, PageErpItemReadonlyReadItemsResponse, PageErpItemReadonlyReadItemDetailData, PageErpItemReadonlyReadItemDetailResponse, PageErpItemReadonlyItemOptionsResponse, PageErpItemReadonlyExportItemsData, PageErpItemReadonlyExportItemsResponse, PageErpMenuReadonlyReadErpMenuData, PageErpMenuReadonlyReadErpMenuResponse, PageErpSlipReadonlyReadErpSlipsResponse, PageErpWoReadonlyReadErpWoSqlData, PageErpWoReadonlyReadErpWoSqlResponse, PageErpWoReadonlyReadErpWoOptionsResponse, PageErpWoReadonlyReadErpWoLinesResponse, PageErpWoReadonlyReadErpWoDetailData, PageErpWoReadonlyReadErpWoDetailResponse, PageErpWoReadonlyReadErpWoMaterialsData, PageErpWoReadonlyReadErpWoMaterialsResponse, PageErpWoReadonlyReadErpWoData, PageErpWoReadonlyReadErpWoResponse, PageHrUserReportReadUserReportResponse, PageMesInspectionQueryReadInspectionLotData, PageMesInspectionQueryReadInspectionLotResponse, PageMesInspectionQueryReadInspectionFormsResponse, PageMesInspectionQueryReadInspectionSheetsData, PageMesInspectionQueryReadInspectionSheetsResponse, PageMesInspectionQueryReadInspectionMeasurementsData, PageMesInspectionQueryReadInspectionMeasurementsResponse, PageMesInspectionQueryReadInspectionParametersData, PageMesInspectionQueryReadInspectionParametersResponse, PageMesInspectionQueryReadInspectionSqlData, PageMesInspectionQueryReadInspectionSqlResponse, PageMesInspectionQueryExportInspectionMeasurementsData, PageMesInspectionQueryExportInspectionMeasurementsResponse, PageMesUserReportReadMesUserReportSqlData, PageMesUserReportReadMesUserReportSqlResponse, PageMesUserReportReadMesUserReportData, PageMesUserReportReadMesUserReportResponse, PageMesUserReportReadMesUserReportOptionsResponse, PageMesWoReportReadMesWoReportSqlData, PageMesWoReportReadMesWoReportSqlResponse, PageMesWoReportReadMesWoReportData, PageMesWoReportReadMesWoReportResponse, PageMesWoReportReadMesWoReportOptionsResponse, PageMesWorkReportReadMesWorkReportSqlData, PageMesWorkReportReadMesWorkReportSqlResponse, PageMesWorkReportReadMesWorkReportOptionsResponse, PageMesWorkReportExportMesWorkReportData, PageMesWorkReportExportMesWorkReportResponse, PageMesWorkReportReadMesWorkReportDetailsData, PageMesWorkReportReadMesWorkReportDetailsResponse, PageMesWorkReportReadMesWorkReportData, PageMesWorkReportReadMesWorkReportResponse, PageSystemMenusReadMenusData, PageSystemMenusReadMenusResponse, PageSystemMenusCreateMenuData, PageSystemMenusCreateMenuResponse, PageSystemMenusReadMenuData, PageSystemMenusReadMenuResponse, PageSystemMenusUpdateMenuData, PageSystemMenusUpdateMenuResponse, PageSystemMenusDeleteMenuData, PageSystemMenusDeleteMenuResponse, PageSystemRoleReportReadRoleReportResponse, PageTodoReportReadTodoReportResponse, PageTodosReadTodosData, PageTodosReadTodosResponse, PageTodosCreateTodoData, PageTodosCreateTodoResponse, PageTodosReadTodoData, PageTodosReadTodoResponse, PageTodosUpdateTodoData, PageTodosUpdateTodoResponse, PageTodosDeleteTodoData, PageTodosDeleteTodoResponse, PrivateCreateUserData, PrivateCreateUserResponse, PublicBulletinsReadPublicBulletinsData, PublicBulletinsReadPublicBulletinsResponse, PublicBulletinsReadPublicBulletinData, PublicBulletinsReadPublicBulletinResponse, PublicBulletinsReadPublicBulletinAssetData, PublicBulletinsReadPublicBulletinAssetResponse, TestReadHelloResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
 
 export class BulletinsService {
     /**
@@ -652,9 +652,11 @@ export class PageErpWoReadonlyService {
      * @param data.inputDateTo
      * @param data.wo
      * @param data.partNo
+     * @param data.lotNo
      * @param data.status
      * @param data.woType
      * @param data.mesFlowType
+     * @param data.lineNo
      * @param data.sortBy
      * @param data.sortDirection
      * @param data.page
@@ -671,9 +673,11 @@ export class PageErpWoReadonlyService {
                 input_date_to: data.inputDateTo,
                 wo: data.wo,
                 part_no: data.partNo,
+                lot_no: data.lotNo,
                 status: data.status,
                 wo_type: data.woType,
                 mes_flow_type: data.mesFlowType,
+                line_no: data.lineNo,
                 sort_by: data.sortBy,
                 sort_direction: data.sortDirection,
                 page: data.page,
@@ -697,6 +701,18 @@ export class PageErpWoReadonlyService {
         });
     }
     
+    /**
+     * Readerpwolines
+     * @returns ErpWoOption Successful Response
+     * @throws ApiError
+     */
+    public static readErpWoLines(): CancelablePromise<PageErpWoReadonlyReadErpWoLinesResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/page/erp_wo-readonly/report/lines'
+        });
+    }
+
     /**
      * Readerpwodetail
      * @param data The data for the request.
@@ -744,9 +760,11 @@ export class PageErpWoReadonlyService {
      * @param data.inputDateTo
      * @param data.wo
      * @param data.partNo
+     * @param data.lotNo
      * @param data.status
      * @param data.woType
      * @param data.mesFlowType
+     * @param data.lineNo
      * @param data.sortBy
      * @param data.sortDirection
      * @param data.page
@@ -763,9 +781,11 @@ export class PageErpWoReadonlyService {
                 input_date_to: data.inputDateTo,
                 wo: data.wo,
                 part_no: data.partNo,
+                lot_no: data.lotNo,
                 status: data.status,
                 wo_type: data.woType,
                 mes_flow_type: data.mesFlowType,
+                line_no: data.lineNo,
                 sort_by: data.sortBy,
                 sort_direction: data.sortDirection,
                 page: data.page,

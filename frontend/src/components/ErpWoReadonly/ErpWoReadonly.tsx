@@ -74,11 +74,14 @@ type Filters = {
   inputDateTo: string
   wo: string
   partNo: string
-  status: string
-  woType: string
-  mesFlowType: string
+  lotNo: string
+  status: string[]
+  woType: string[]
+  mesFlowType: string[]
+  lineNo: string[]
 }
 type Preferences = {
+  layoutVersion?: number
   order?: ColumnOrderState
   visibility?: VisibilityState
   sizing?: ColumnSizingState
@@ -87,8 +90,10 @@ const STORAGE_KEY = "dodo-report:erp.wo-readonly:v2"
 const keys = Object.keys(config.fields) as ErpWoFieldKey[]
 const emptyRows: ErpWoRow[] = []
 const flowTypes = [
-  { value: "", label: "全部" },
-  ...["1", "2", "3", "4"].map((value) => ({ value, label: value })),
+  ...["1", "2", "3", "4"].map((value) => ({
+    value,
+    label: `${value}（中文說明待確認）`,
+  })),
   { value: "none", label: "未設定" },
 ]
 
@@ -104,9 +109,11 @@ function defaultFilters(): Filters {
     inputDateTo: `${today.slice(0, 7)}-${lastDay}`,
     wo: "",
     partNo: "",
-    status: "",
-    woType: "",
-    mesFlowType: "",
+    lotNo: "",
+    status: [],
+    woType: [],
+    mesFlowType: [],
+    lineNo: [],
   }
 }
 
@@ -133,26 +140,59 @@ function readPreferences(): Preferences {
         .filter((key) => Number.isFinite(value.sizing?.[key]))
         .map((key) => [key, Math.max(60, Math.min(700, value.sizing[key]))]),
     )
-    return { order: [...new Set([...order, ...keys])], visibility, sizing }
+    let restoredOrder = [...new Set([...order, ...keys])] as ErpWoFieldKey[]
+    if (value.layoutVersion !== 1) {
+      const moved: ErpWoFieldKey[] = [
+        "status",
+        "wo_type",
+        "mes_flow_type",
+        "line_no",
+      ]
+      restoredOrder = restoredOrder.filter((key) => !moved.includes(key))
+      restoredOrder.splice(
+        restoredOrder.indexOf("specification") + 1,
+        0,
+        ...moved,
+      )
+      for (const key of moved) visibility[key] = true
+    }
+    return { order: restoredOrder, visibility, sizing }
   } catch {
     return {}
   }
 }
 
 // 查詢前先驗證日期跨度與前綴條件，後端仍獨立驗證。
+function normalizePrefixes(value: string): string[] {
+  return [
+    ...new Set(
+      value
+        .split(/[,，]/)
+        .map((part) => part.trim())
+        .filter(Boolean),
+    ),
+  ]
+}
+
 function validate(filters: Filters): string | null {
   const days =
     (Date.parse(filters.inputDateTo) - Date.parse(filters.inputDateFrom)) /
     86400000
   if (!Number.isFinite(days)) return "請輸入有效的開單日期區間。"
   if (days < 0) return "日期迄不可早於日期起。"
-  if (days > 366) return "日期區間不可超過 366 天。"
-  if (
-    [filters.wo, filters.partNo].some(
-      (value) => !/^[A-Za-z0-9._-]*$/.test(value.trim()),
-    )
-  )
-    return "文字條件只允許英數字、「.」「_」「-」。"
+  if (days + 1 > 100) return "日期區間不可超過 100 天（含起迄日）。"
+  for (const [label, value] of [
+    ["工單前綴", filters.wo],
+    ["料號前綴", filters.partNo],
+    ["生產批號前綴", filters.lotNo],
+  ]) {
+    if (value.length > 1000) return `${label}輸入總長度不可超過 1000 字元。`
+    const prefixes = normalizePrefixes(value)
+    if (prefixes.some((prefix) => prefix.length > 50))
+      return `每個${label}不可超過 50 字元。`
+    if (prefixes.some((prefix) => !/^[A-Za-z0-9._-]+$/.test(prefix)))
+      return `${label}只允許英數字、「.」「_」「-」，多項請以逗號分隔。`
+  }
   return null
 }
 
@@ -166,15 +206,13 @@ function params(
   return {
     inputDateFrom: filters.inputDateFrom,
     inputDateTo: filters.inputDateTo,
-    wo: filters.wo.trim() || undefined,
-    partNo: filters.partNo.trim() || undefined,
-    status: (filters.status ||
-      undefined) as PageErpWoReadonlyReadErpWoData["status"],
-    woType: (filters.woType
-      ? Number(filters.woType)
-      : undefined) as PageErpWoReadonlyReadErpWoData["woType"],
-    mesFlowType: (filters.mesFlowType ||
-      undefined) as PageErpWoReadonlyReadErpWoData["mesFlowType"],
+    wo: normalizePrefixes(filters.wo).join(",") || undefined,
+    partNo: normalizePrefixes(filters.partNo).join(",") || undefined,
+    lotNo: normalizePrefixes(filters.lotNo).join(",") || undefined,
+    status: filters.status.join(",") || undefined,
+    woType: filters.woType.join(",") || undefined,
+    mesFlowType: filters.mesFlowType.join(",") || undefined,
+    lineNo: filters.lineNo.join(",") || undefined,
     sortBy: (sorting[0]?.id ??
       "wo") as PageErpWoReadonlyReadErpWoData["sortBy"],
     sortDirection: sorting[0]?.desc ? "desc" : "asc",
@@ -223,6 +261,12 @@ export function ErpWoReadonly() {
   const options = useQuery({
     queryKey: [config.reportKey, "options"],
     queryFn: () => Api.readErpWoOptions(),
+    staleTime: 600000,
+    retry: false,
+  })
+  const lines = useQuery({
+    queryKey: [config.reportKey, "lines"],
+    queryFn: () => Api.readErpWoLines(),
     staleTime: 600000,
     retry: false,
   })
@@ -319,7 +363,7 @@ export function ErpWoReadonly() {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ order, visibility, sizing }),
+        JSON.stringify({ layoutVersion: 1, order, visibility, sizing }),
       )
     } catch {
       /* 儲存失敗不影響查詢。 */
@@ -430,7 +474,7 @@ export function ErpWoReadonly() {
           />
         </label>
         <label htmlFor={`${formId}-inputDateTo`} className="grid gap-1">
-          開單日期迄
+          開單日期迄（含起迄日最多 100 天）
           <Input
             id={`${formId}-inputDateTo`}
             type="date"
@@ -441,74 +485,156 @@ export function ErpWoReadonly() {
           />
         </label>
         <label htmlFor={`${formId}-wo`} className="grid gap-1">
-          工單編號
+          工單前綴
           <Input
             id={`${formId}-wo`}
-            className="h-8 w-44"
-            placeholder="輸入工單前綴"
-            maxLength={50}
+            className="h-8 w-60"
+            placeholder="例如：5101,5102（逗號分隔）"
+            title="支援半形或全形逗號；符合任一前綴即可。每項最多 50 字元。"
+            maxLength={1000}
             value={draft.wo}
             onChange={(e) => update("wo", e.target.value)}
           />
         </label>
         <label htmlFor={`${formId}-partNo`} className="grid gap-1">
-          料件編號
+          料號前綴
           <Input
             id={`${formId}-partNo`}
-            className="h-8 w-40"
-            placeholder="輸入料號前綴"
-            maxLength={50}
+            className="h-8 w-60"
+            placeholder="多個料號前綴以逗號分隔"
+            title="支援半形或全形逗號；符合任一前綴即可。每項最多 50 字元。"
+            maxLength={1000}
             value={draft.partNo}
             onChange={(e) => update("partNo", e.target.value)}
           />
         </label>
 
-        <label className="grid gap-1">
-          工單狀態
-          <select
-            className="h-8 rounded-md border bg-background px-2"
-            value={draft.status}
-            onChange={(e) => update("status", e.target.value)}
-          >
-            <option value="">全部</option>
-            {options.data?.statuses.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-1">
-          工單型態
-          <select
-            className="h-8 rounded-md border bg-background px-2"
-            value={draft.woType}
-            onChange={(e) => update("woType", e.target.value)}
-          >
-            <option value="">全部</option>
-            {options.data?.wo_types.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
+        <label htmlFor={`${formId}-lotNo`} className="grid gap-1">
+          生產批號前綴
+          <Input
+            id={`${formId}-lotNo`}
+            className="h-8 w-60"
+            placeholder="多個生產批號前綴以逗號分隔"
+            title="支援半形或全形逗號；符合任一前綴即可。每項最多 50 字元。"
+            maxLength={1000}
+            value={draft.lotNo}
+            onChange={(e) => update("lotNo", e.target.value)}
+          />
         </label>
 
-        <label className="grid gap-1">
-          MES工單流程類型
-          <select
-            aria-label="MES工單流程類型"
-            className="h-8 rounded-md border bg-background px-2"
-            value={draft.mesFlowType}
-            onChange={(e) => update("mesFlowType", e.target.value)}
-          >
-            {flowTypes.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="flex w-full flex-wrap items-start gap-3">
+          <fieldset className="min-w-0 rounded-lg border px-3 pb-3 pt-2">
+            <legend className="px-1 text-xs">工單狀態</legend>
+            <p className="mb-2 text-xs text-muted-foreground">
+              可多選，未勾選為全部
+            </p>
+            <div className="flex flex-col items-start gap-2">
+              {options.data?.statuses.map((item) => (
+                <label
+                  key={item.value}
+                  className="flex items-center gap-1 whitespace-nowrap"
+                >
+                  <input
+                    type="checkbox"
+                    className="size-4"
+                    checked={draft.status.includes(item.value)}
+                    onChange={(event) => {
+                      const checked = event.target.checked
+                      setDraft((current) => ({
+                        ...current,
+                        status: checked
+                          ? [...new Set([...current.status, item.value])]
+                          : current.status.filter(
+                              (value) => value !== item.value,
+                            ),
+                      }))
+                    }}
+                  />
+                  {item.label}
+                </label>
+              ))}
+              {options.isPending && <span role="status">載入狀態選項中…</span>}
+              {options.isError && (
+                <span role="alert">狀態選項載入失敗，請重新整理頁面。</span>
+              )}
+            </div>
+          </fieldset>
+          {(
+            [
+              {
+                key: "woType",
+                title: "工單型態",
+                items: options.data?.wo_types,
+                pending: options.isPending,
+                failed: options.isError,
+              },
+              {
+                key: "mesFlowType",
+                title: "MES 工單流程類型",
+                items: flowTypes,
+                pending: false,
+                failed: false,
+              },
+              {
+                key: "lineNo",
+                title: "生產線（機器編號）",
+                items: lines.data,
+                pending: lines.isPending,
+                failed: lines.isError,
+              },
+            ] as const
+          ).map(({ key, title, items, pending, failed }) => (
+            <fieldset
+              key={key}
+              className={
+                key === "lineNo"
+                  ? "min-w-0 flex-[1_1_28rem] rounded-lg border px-3 pb-3 pt-2"
+                  : "min-w-0 rounded-lg border px-3 pb-3 pt-2"
+              }
+            >
+              <legend className="px-1 text-xs">{title}</legend>
+              <p className="mb-2 text-xs text-muted-foreground">
+                可多選，未勾選為全部
+              </p>
+              <div
+                className={
+                  key === "lineNo"
+                    ? "grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] items-start gap-x-4 gap-y-2"
+                    : "flex flex-col items-start gap-2"
+                }
+              >
+                {items?.map((item) => (
+                  <label key={item.value} className="flex items-start gap-1">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5 size-4 shrink-0"
+                      checked={draft[key].includes(item.value)}
+                      onChange={(event) => {
+                        const checked = event.target.checked
+                        setDraft((current) => ({
+                          ...current,
+                          [key]: checked
+                            ? [...new Set([...current[key], item.value])]
+                            : current[key].filter(
+                                (value) => value !== item.value,
+                              ),
+                        }))
+                      }}
+                    />
+                    {item.label}
+                  </label>
+                ))}
+                {pending && <span role="status">載入選項中…</span>}
+                {failed && (
+                  <span role="alert">選項載入失敗，請重新整理頁面。</span>
+                )}
+                {!pending && !failed && items?.length === 0 && (
+                  <span>無可用選項</span>
+                )}
+              </div>
+            </fieldset>
+          ))}
+        </div>
 
         <div className="flex w-full flex-wrap gap-2">
           <Button

@@ -1088,20 +1088,24 @@ export type PageErpSlipReadonlyReadErpSlipsResponse = (ErpSlipResponse);
 export type PageErpWoReadonlyReadErpWoSqlData = {
     inputDateFrom?: string;
     inputDateTo?: string;
-    mesFlowType?: ('1' | '2' | '3' | '4' | 'none' | null);
+    lineNo?: (string | null);
+    lotNo?: (string | null);
+    mesFlowType?: (string | null);
     page?: number;
     pageSize?: 0 | 25 | 50 | 100;
     partNo?: (string | null);
     sortBy?: 'wo' | 'wo_name' | 'wo_type' | 'status' | 'confirmed' | 'part_no' | 'plan_qty' | 'completed_qty' | 'scrap_qty' | 'plan_start_date' | 'plan_end_date' | 'line_no' | 'mes_flow_type' | 'lot_no' | 'input_date' | 'name' | 'specification' | 'issued_qty' | 'fqc';
     sortDirection?: 'asc' | 'desc';
-    status?: ('1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | null);
+    status?: (string | null);
     wo?: (string | null);
-    woType?: (1 | 2 | 5 | 7 | 8 | 11 | 12 | 13 | 15 | null);
+    woType?: (string | null);
 };
 
 export type PageErpWoReadonlyReadErpWoSqlResponse = (ErpWoSql);
 
 export type PageErpWoReadonlyReadErpWoOptionsResponse = (ErpWoOptions);
+
+export type PageErpWoReadonlyReadErpWoLinesResponse = (Array<ErpWoOption>);
 
 export type PageErpWoReadonlyReadErpWoDetailData = {
     wo: string;
@@ -1118,15 +1122,17 @@ export type PageErpWoReadonlyReadErpWoMaterialsResponse = (Array<ErpWoMaterial>)
 export type PageErpWoReadonlyReadErpWoData = {
     inputDateFrom?: string;
     inputDateTo?: string;
-    mesFlowType?: ('1' | '2' | '3' | '4' | 'none' | null);
+    lineNo?: (string | null);
+    lotNo?: (string | null);
+    mesFlowType?: (string | null);
     page?: number;
     pageSize?: 0 | 25 | 50 | 100;
     partNo?: (string | null);
     sortBy?: 'wo' | 'wo_name' | 'wo_type' | 'status' | 'confirmed' | 'part_no' | 'plan_qty' | 'completed_qty' | 'scrap_qty' | 'plan_start_date' | 'plan_end_date' | 'line_no' | 'mes_flow_type' | 'lot_no' | 'input_date' | 'name' | 'specification' | 'issued_qty' | 'fqc';
     sortDirection?: 'asc' | 'desc';
-    status?: ('1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | null);
+    status?: (string | null);
     wo?: (string | null);
-    woType?: (1 | 2 | 5 | 7 | 8 | 11 | 12 | 13 | 15 | null);
+    woType?: (string | null);
 };
 
 export type PageErpWoReadonlyReadErpWoResponse = (ErpWoResponse);

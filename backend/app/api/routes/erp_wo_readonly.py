@@ -15,7 +15,7 @@ from app.api.deps import menu_key_to_path
 from app.core.tt_db import getTtConnection
 
 MENU_KEY = "erp.wo-readonly"
-MAX_DATE_RANGE_DAYS = 366
+MAX_DATE_RANGE_DAYS = 100
 SAFE_TEXT_PATTERN = re.compile(r"^[A-Za-z0-9._-]+$")
 
 router = APIRouter(
@@ -264,11 +264,13 @@ class ErpWoOptions(SQLModel):
 class ErpWoFilters(SQLModel):
   input_date_from: date = Field(default_factory=current_month_start)
   input_date_to: date = Field(default_factory=current_month_end)
-  wo: str | None = Field(default=None, max_length=50)
-  part_no: str | None = Field(default=None, max_length=50)
-  status: Literal["1", "2", "3", "4", "5", "6", "7", "8"] | None = None
-  wo_type: Literal[1, 2, 5, 7, 8, 11, 12, 13, 15] | None = None
-  mes_flow_type: Literal["1", "2", "3", "4", "none"] | None = None
+  wo: str | None = Field(default=None, max_length=1000)
+  part_no: str | None = Field(default=None, max_length=1000)
+  lot_no: str | None = Field(default=None, max_length=1000)
+  status: str | None = Field(default=None, max_length=100)
+  wo_type: str | None = Field(default=None, max_length=100)
+  mes_flow_type: str | None = Field(default=None, max_length=100)
+  line_no: str | None = Field(default=None, max_length=4000)
   sort_by: Literal[
     "wo", "wo_name", "wo_type", "status", "confirmed", "part_no", "plan_qty",
     "completed_qty", "scrap_qty", "plan_start_date", "plan_end_date", "line_no",
@@ -287,23 +289,41 @@ class ErpWoFilters(SQLModel):
       return int(value)
     return value
 
-  # 文字條件只允許安全字元，因 OPENQUERY 內無法使用 bind 參數
-  @field_validator("wo", "part_no")
+  @field_validator("status")
   @classmethod
-  def validateSafeText(cls, value: str | None) -> str | None:
-    if value is None or not value.strip():
-      return None
-    normalized = value.strip()
-    if not SAFE_TEXT_PATTERN.fullmatch(normalized):
-      raise ValueError("only letters, digits, '.', '_' and '-' are allowed")
-    return normalized
+  def validateStatuses(cls, value: str | None) -> str | None:
+    statuses = list(dict.fromkeys(part.strip() for part in (value or "").split(",") if part.strip()))
+    if any(status not in WO_STATUS_LABELS for status in statuses):
+      raise ValueError("status must contain comma-separated values from 1 to 8")
+    return ",".join(statuses) or None
+
+  @field_validator("wo_type", "mes_flow_type", "line_no")
+  @classmethod
+  def validateMultipleOptions(cls, value: str | None, info) -> str | None:
+    values = list(dict.fromkeys(part.strip() for part in (value or "").split(",") if part.strip()))
+    allowed = ({str(k) for k in WO_TYPE_LABELS} if info.field_name == "wo_type"
+               else {"1", "2", "3", "4", "none"} if info.field_name == "mes_flow_type" else None)
+    if any((v not in allowed) if allowed is not None else (len(v) > 50 or not SAFE_TEXT_PATTERN.fullmatch(v)) for v in values):
+      raise ValueError("invalid selection")
+    return ",".join(values) or None
+
+  # 文字條件只允許安全字元，因 OPENQUERY 內無法使用 bind 參數
+  @field_validator("wo", "part_no", "lot_no")
+  @classmethod
+  def validatePrefixes(cls, value: str | None) -> str | None:
+    prefixes = list(dict.fromkeys(
+      part.strip() for part in (value or "").replace("，", ",").split(",") if part.strip()
+    ))
+    if any(len(prefix) > 50 or not SAFE_TEXT_PATTERN.fullmatch(prefix) for prefix in prefixes):
+      raise ValueError("each prefix must be at most 50 characters and contain only letters, digits, '.', '_' or '-'")
+    return ",".join(prefixes) or None
 
   # 驗證日期順序與查詢範圍，避免大範圍掃描 TIPTOP
   @model_validator(mode="after")
   def validateDateRange(self) -> "ErpWoFilters":
     if self.input_date_to < self.input_date_from:
       raise ValueError("input_date_to must be on or after input_date_from")
-    if (self.input_date_to - self.input_date_from).days > MAX_DATE_RANGE_DAYS:
+    if (self.input_date_to - self.input_date_from).days + 1 > MAX_DATE_RANGE_DAYS:
       raise ValueError(f"date range cannot exceed {MAX_DATE_RANGE_DAYS} days")
     return self
 
@@ -330,23 +350,33 @@ def buildErpWoQuery(
     f"sfb81 >= TO_DATE('{params['input_date_from']}', 'YYYY-MM-DD')",
     f"sfb81 < TO_DATE('{params['input_date_to']}', 'YYYY-MM-DD') + 1",
   ]
-  for field_name, column_name in (("wo", "sfb01"), ("part_no", "sfb05")):
+  for field_name, column_name in (("wo", "sfb01"), ("part_no", "sfb05"), ("lot_no", "sfbud02")):
     value = getattr(filters, field_name)
     if value:
       params[field_name] = value
-      conditions.append(f"{column_name} LIKE '{escapeOracleLike(value)}%' ESCAPE '\\'")
+      prefixes = value.split(",")
+      conditions.append("(" + " OR ".join(
+        f"{column_name} LIKE '{escapeOracleLike(prefix)}%' ESCAPE '\\'"
+        for prefix in prefixes
+      ) + ")")
   if filters.status:
     params["status"] = filters.status
-    conditions.append(f"sfb04 = '{filters.status}'")
-  if filters.wo_type is not None:
+    statuses = ", ".join(f"'{status}'" for status in filters.status.split(","))
+    conditions.append(f"sfb04 IN ({statuses})")
+  if filters.wo_type:
     params["wo_type"] = filters.wo_type
-    conditions.append(f"sfb02 = {int(filters.wo_type)}")
+    conditions.append("sfb02 IN (" + ", ".join(filters.wo_type.split(",")) + ")")
   if filters.mes_flow_type:
     params["mes_flow_type"] = filters.mes_flow_type
-    conditions.append(
-      "sfbud10 IS NULL" if filters.mes_flow_type == "none"
-      else f"sfbud10 = {int(filters.mes_flow_type)}"
-    )
+    values = filters.mes_flow_type.split(",")
+    clauses = ["sfbud10 IS NULL"] if "none" in values else []
+    codes = [value for value in values if value != "none"]
+    if codes:
+      clauses.append("sfbud10 IN (" + ", ".join(codes) + ")")
+    conditions.append("(" + " OR ".join(clauses) + ")")
+  if filters.line_no:
+    params["line_no"] = filters.line_no
+    conditions.append("sfb102 IN (" + ", ".join("'" + value + "'" for value in filters.line_no.split(",")) + ")")
 
   select_list = ", ".join(
     f"{oracle} AS {name}" for name, oracle in ORACLE_COLUMNS.items()
@@ -408,9 +438,17 @@ def readErpWoOptions() -> ErpWoOptions:
     wo_types=[
       ErpWoOption(value=str(k), label=f"{k} {v}")
       for k, v in WO_TYPE_LABELS.items()
-      if v != "其他"
     ],
   )
+
+
+# ERP 生產機器主檔；獨立載入，避免機器清單連線失敗影響靜態選項。
+@router.get("/lines", response_model=list[ErpWoOption])
+def readErpWoLines(connection: TtConnectionDep) -> list[ErpWoOption]:
+  sql = "SELECT eci01 AS value, eci06 AS description FROM MWF.eci_file WHERE eci01 IS NOT NULL ORDER BY eci01"
+  rows = connection.execute(text(openQuery(sql))).mappings().all()
+  return [ErpWoOption(value=str(row["value"]), label=f"{row['value']} {str(row['description'] or '').strip()}".rstrip()) for row in
+          ({k.lower(): v for k, v in row.items()} for row in rows)]
 
 
 # 驗證工單編號並回傳可安全放入 OPENQUERY 的字串
