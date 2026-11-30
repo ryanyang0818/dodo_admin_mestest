@@ -225,6 +225,9 @@ function params(
 export function ErpWoReadonly() {
   const toast = useCustomToast()
   const formId = useId()
+  const [searchExpanded, setSearchExpanded] = useState(true)
+  const [exporting, setExporting] = useState(false)
+  const exportInProgress = useRef(false)
   const [draft, setDraft] = useState(defaultFilters)
   const [submitted, setSubmitted] = useState(defaultFilters)
   const [sorting, setSorting] = useState<SortingState>([
@@ -451,6 +454,52 @@ export function ErpWoReadonly() {
     }
   }
 
+  async function exportExcel() {
+    if (exportInProgress.current) return
+    const fields = table
+      .getVisibleLeafColumns()
+      .map((column) => column.id as ErpWoFieldKey)
+      .filter((key) => config.fields[key].exportable)
+    if (!fields.length) return
+    const exportParams = params(submitted, sorting, 1, 0)
+    exportInProgress.current = true
+    setExporting(true)
+    try {
+      const [result, { downloadExcel }] = await Promise.all([
+        Api.readErpWo(exportParams),
+        import("./exportExcel"),
+      ])
+      if (result.data.length !== result.total)
+        throw new Error("Incomplete export")
+      await downloadExcel(result.data, fields)
+      toast.showSuccessToast(`已匯出 ${result.data.length} 筆工單`)
+    } catch {
+      toast.showErrorToast("Excel 下載失敗，請稍後重試或縮小查詢範圍。")
+    } finally {
+      exportInProgress.current = false
+      setExporting(false)
+    }
+  }
+
+  const searchSummary = [
+    `${draft.inputDateFrom || "未填起日"}～${draft.inputDateTo || "未填迄日"}`,
+    ...(
+      [
+        ["工單前綴", normalizePrefixes(draft.wo)],
+        ["料號前綴", normalizePrefixes(draft.partNo)],
+        ["生產批號前綴", normalizePrefixes(draft.lotNo)],
+        ["工單狀態", draft.status],
+        ["工單型態", draft.woType],
+        ["MES 流程類型", draft.mesFlowType],
+        ["生產線", draft.lineNo],
+      ] as const
+    )
+      .filter(([, values]) => values.length > 0)
+      .map(([label, values]) => `${label} ${values.length} 項`),
+  ].join("｜")
+  const hasUnsubmittedFilters =
+    JSON.stringify(draft) !== JSON.stringify(submitted)
+
   return (
     <section className="flex min-w-0 flex-col gap-4">
       <PageHeader
@@ -458,164 +507,128 @@ export function ErpWoReadonly() {
         title={config.reportTitle}
         description={config.reportDescription}
       />
-      <form
-        onSubmit={submit}
-        className="flex flex-wrap items-end gap-3 rounded-lg border p-3 text-sm"
-      >
-        <label htmlFor={`${formId}-inputDateFrom`} className="grid gap-1">
-          開單日期起
-          <Input
-            id={`${formId}-inputDateFrom`}
-            type="date"
-            required
-            className="h-8 w-40"
-            value={draft.inputDateFrom}
-            onChange={(e) => update("inputDateFrom", e.target.value)}
-          />
-        </label>
-        <label htmlFor={`${formId}-inputDateTo`} className="grid gap-1">
-          開單日期迄（含起迄日最多 100 天）
-          <Input
-            id={`${formId}-inputDateTo`}
-            type="date"
-            required
-            className="h-8 w-40"
-            value={draft.inputDateTo}
-            onChange={(e) => update("inputDateTo", e.target.value)}
-          />
-        </label>
-        <label htmlFor={`${formId}-wo`} className="grid gap-1">
-          工單前綴
-          <Input
-            id={`${formId}-wo`}
-            className="h-8 w-60"
-            placeholder="例如：5101,5102（逗號分隔）"
-            title="支援半形或全形逗號；符合任一前綴即可。每項最多 50 字元。"
-            maxLength={1000}
-            value={draft.wo}
-            onChange={(e) => update("wo", e.target.value)}
-          />
-        </label>
-        <label htmlFor={`${formId}-partNo`} className="grid gap-1">
-          料號前綴
-          <Input
-            id={`${formId}-partNo`}
-            className="h-8 w-60"
-            placeholder="多個料號前綴以逗號分隔"
-            title="支援半形或全形逗號；符合任一前綴即可。每項最多 50 字元。"
-            maxLength={1000}
-            value={draft.partNo}
-            onChange={(e) => update("partNo", e.target.value)}
-          />
-        </label>
+      <div className="rounded-lg border">
+        <div className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+          <div className="min-w-0">
+            <span className="font-medium">搜尋條件</span>
+            {!searchExpanded && (
+              <span className="ml-3 break-words text-xs text-muted-foreground">
+                {searchSummary}
+                {hasUnsubmittedFilters && (
+                  <span className="ml-2">（條件已修改，尚未查詢）</span>
+                )}
+                {error && (
+                  <span className="ml-2 text-destructive">
+                    （條件有誤，請展開修正）
+                  </span>
+                )}
+              </span>
+            )}
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="shrink-0"
+            aria-expanded={searchExpanded}
+            aria-controls={`${formId}-search`}
+            onClick={() => setSearchExpanded((expanded) => !expanded)}
+          >
+            {searchExpanded ? "收合搜尋" : "展開搜尋"}
+          </Button>
+        </div>
+        <form
+          id={`${formId}-search`}
+          onSubmit={submit}
+          className={
+            searchExpanded
+              ? "flex flex-wrap items-end gap-3 border-t p-3 text-sm"
+              : "hidden"
+          }
+        >
+          <label htmlFor={`${formId}-inputDateFrom`} className="grid gap-1">
+            開單日期起
+            <Input
+              id={`${formId}-inputDateFrom`}
+              type="date"
+              required
+              className="h-8 w-40"
+              value={draft.inputDateFrom}
+              onChange={(e) => update("inputDateFrom", e.target.value)}
+            />
+          </label>
+          <label htmlFor={`${formId}-inputDateTo`} className="grid gap-1">
+            開單日期迄（含起迄日最多 100 天）
+            <Input
+              id={`${formId}-inputDateTo`}
+              type="date"
+              required
+              className="h-8 w-40"
+              value={draft.inputDateTo}
+              onChange={(e) => update("inputDateTo", e.target.value)}
+            />
+          </label>
+          <label htmlFor={`${formId}-wo`} className="grid gap-1">
+            工單前綴
+            <Input
+              id={`${formId}-wo`}
+              className="h-8 w-60"
+              placeholder="例如：5101,5102（逗號分隔）"
+              title="支援半形或全形逗號；符合任一前綴即可。每項最多 50 字元。"
+              maxLength={1000}
+              value={draft.wo}
+              onChange={(e) => update("wo", e.target.value)}
+            />
+          </label>
+          <label htmlFor={`${formId}-partNo`} className="grid gap-1">
+            料號前綴
+            <Input
+              id={`${formId}-partNo`}
+              className="h-8 w-60"
+              placeholder="多個料號前綴以逗號分隔"
+              title="支援半形或全形逗號；符合任一前綴即可。每項最多 50 字元。"
+              maxLength={1000}
+              value={draft.partNo}
+              onChange={(e) => update("partNo", e.target.value)}
+            />
+          </label>
 
-        <label htmlFor={`${formId}-lotNo`} className="grid gap-1">
-          生產批號前綴
-          <Input
-            id={`${formId}-lotNo`}
-            className="h-8 w-60"
-            placeholder="多個生產批號前綴以逗號分隔"
-            title="支援半形或全形逗號；符合任一前綴即可。每項最多 50 字元。"
-            maxLength={1000}
-            value={draft.lotNo}
-            onChange={(e) => update("lotNo", e.target.value)}
-          />
-        </label>
+          <label htmlFor={`${formId}-lotNo`} className="grid gap-1">
+            生產批號前綴
+            <Input
+              id={`${formId}-lotNo`}
+              className="h-8 w-60"
+              placeholder="多個生產批號前綴以逗號分隔"
+              title="支援半形或全形逗號；符合任一前綴即可。每項最多 50 字元。"
+              maxLength={1000}
+              value={draft.lotNo}
+              onChange={(e) => update("lotNo", e.target.value)}
+            />
+          </label>
 
-        <div className="flex w-full flex-wrap items-start gap-3">
-          <fieldset className="min-w-0 rounded-lg border px-3 pb-3 pt-2">
-            <legend className="px-1 text-xs">工單狀態</legend>
-            <p className="mb-2 text-xs text-muted-foreground">
-              可多選，未勾選為全部
-            </p>
-            <div className="flex flex-col items-start gap-2">
-              {options.data?.statuses.map((item) => (
-                <label
-                  key={item.value}
-                  className="flex items-center gap-1 whitespace-nowrap"
-                >
-                  <input
-                    type="checkbox"
-                    className="size-4"
-                    checked={draft.status.includes(item.value)}
-                    onChange={(event) => {
-                      const checked = event.target.checked
-                      setDraft((current) => ({
-                        ...current,
-                        status: checked
-                          ? [...new Set([...current.status, item.value])]
-                          : current.status.filter(
-                              (value) => value !== item.value,
-                            ),
-                      }))
-                    }}
-                  />
-                  {item.label}
-                </label>
-              ))}
-              {options.isPending && <span role="status">載入狀態選項中…</span>}
-              {options.isError && (
-                <span role="alert">狀態選項載入失敗，請重新整理頁面。</span>
-              )}
-            </div>
-          </fieldset>
-          {(
-            [
-              {
-                key: "woType",
-                title: "工單型態",
-                items: options.data?.wo_types,
-                pending: options.isPending,
-                failed: options.isError,
-              },
-              {
-                key: "mesFlowType",
-                title: "MES 工單流程類型",
-                items: flowTypes,
-                pending: false,
-                failed: false,
-              },
-              {
-                key: "lineNo",
-                title: "生產線（機器編號）",
-                items: lines.data,
-                pending: lines.isPending,
-                failed: lines.isError,
-              },
-            ] as const
-          ).map(({ key, title, items, pending, failed }) => (
-            <fieldset
-              key={key}
-              className={
-                key === "lineNo"
-                  ? "min-w-0 flex-[1_1_28rem] rounded-lg border px-3 pb-3 pt-2"
-                  : "min-w-0 rounded-lg border px-3 pb-3 pt-2"
-              }
-            >
-              <legend className="px-1 text-xs">{title}</legend>
+          <div className="flex w-full flex-wrap items-start gap-3">
+            <fieldset className="min-w-0 rounded-lg border px-3 pb-3 pt-2">
+              <legend className="px-1 text-xs">工單狀態</legend>
               <p className="mb-2 text-xs text-muted-foreground">
                 可多選，未勾選為全部
               </p>
-              <div
-                className={
-                  key === "lineNo"
-                    ? "grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] items-start gap-x-4 gap-y-2"
-                    : "flex flex-col items-start gap-2"
-                }
-              >
-                {items?.map((item) => (
-                  <label key={item.value} className="flex items-start gap-1">
+              <div className="flex flex-col items-start gap-2">
+                {options.data?.statuses.map((item) => (
+                  <label
+                    key={item.value}
+                    className="flex items-center gap-1 whitespace-nowrap"
+                  >
                     <input
                       type="checkbox"
-                      className="mt-0.5 size-4 shrink-0"
-                      checked={draft[key].includes(item.value)}
+                      className="size-4"
+                      checked={draft.status.includes(item.value)}
                       onChange={(event) => {
                         const checked = event.target.checked
                         setDraft((current) => ({
                           ...current,
-                          [key]: checked
-                            ? [...new Set([...current[key], item.value])]
-                            : current[key].filter(
+                          status: checked
+                            ? [...new Set([...current.status, item.value])]
+                            : current.status.filter(
                                 (value) => value !== item.value,
                               ),
                         }))
@@ -624,129 +637,218 @@ export function ErpWoReadonly() {
                     {item.label}
                   </label>
                 ))}
-                {pending && <span role="status">載入選項中…</span>}
-                {failed && (
-                  <span role="alert">選項載入失敗，請重新整理頁面。</span>
+                {options.isPending && (
+                  <span role="status">載入狀態選項中…</span>
                 )}
-                {!pending && !failed && items?.length === 0 && (
-                  <span>無可用選項</span>
+                {options.isError && (
+                  <span role="alert">狀態選項載入失敗，請重新整理頁面。</span>
                 )}
               </div>
             </fieldset>
-          ))}
-        </div>
-
-        <div className="flex w-full flex-wrap gap-2">
-          <Button
-            type="submit"
-            size="sm"
-            disabled={Boolean(error) || query.isFetching}
-          >
-            查詢
-          </Button>
-          <Button type="button" size="sm" variant="outline" onClick={clear}>
-            清除條件
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={query.isFetching}
-            onClick={() => void query.refetch()}
-          >
-            <RefreshCw className="size-3.5" />
-            刷新
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={Boolean(error)}
-            onClick={() => setSqlOpen(true)}
-          >
-            SQL
-          </Button>
-        </div>
-        {error && (
-          <p role="alert" className="w-full text-destructive">
-            {error}
-          </p>
-        )}
-      </form>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <span>雙擊工單編號查看明細。</span>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button type="button" size="sm" variant="outline">
-              <Settings2 className="size-3.5" />
-              欄位
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="max-h-[65vh] w-80 overflow-y-auto"
-          >
-            <DropdownMenuLabel>欄位顯示與順序</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            {order.map((id, index) => (
-              <div key={id} className="flex items-center gap-1 pr-1">
-                <DropdownMenuCheckboxItem
-                  className="flex-1"
-                  checked={table.getColumn(id)?.getIsVisible()}
-                  disabled={
-                    table.getColumn(id)?.getIsVisible() &&
-                    table.getVisibleLeafColumns().length === 1
+            {(
+              [
+                {
+                  key: "woType",
+                  title: "工單型態",
+                  items: options.data?.wo_types,
+                  pending: options.isPending,
+                  failed: options.isError,
+                },
+                {
+                  key: "mesFlowType",
+                  title: "MES 工單流程類型",
+                  items: flowTypes,
+                  pending: false,
+                  failed: false,
+                },
+                {
+                  key: "lineNo",
+                  title: "生產線（機器編號）",
+                  items: lines.data,
+                  pending: lines.isPending,
+                  failed: lines.isError,
+                },
+              ] as const
+            ).map(({ key, title, items, pending, failed }) => (
+              <fieldset
+                key={key}
+                className={
+                  key === "lineNo"
+                    ? "min-w-0 flex-[1_1_28rem] rounded-lg border px-3 pb-3 pt-2"
+                    : "min-w-0 rounded-lg border px-3 pb-3 pt-2"
+                }
+              >
+                <legend className="px-1 text-xs">{title}</legend>
+                <p className="mb-2 text-xs text-muted-foreground">
+                  可多選，未勾選為全部
+                </p>
+                <div
+                  className={
+                    key === "lineNo"
+                      ? "grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] items-start gap-x-4 gap-y-2"
+                      : "flex flex-col items-start gap-2"
                   }
-                  onCheckedChange={(checked) =>
-                    table.getColumn(id)?.toggleVisibility(Boolean(checked))
-                  }
-                  onSelect={(event) => event.preventDefault()}
                 >
-                  {config.fields[id as ErpWoFieldKey].label}
-                </DropdownMenuCheckboxItem>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-6"
-                  aria-label={`${config.fields[id as ErpWoFieldKey].label}往前`}
-                  disabled={index === 0}
-                  onClick={() => moveColumn(index, -1)}
-                >
-                  <ArrowUp className="size-3" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-6"
-                  aria-label={`${config.fields[id as ErpWoFieldKey].label}往後`}
-                  disabled={index === order.length - 1}
-                  onClick={() => moveColumn(index, 1)}
-                >
-                  <ArrowDown className="size-3" />
-                </Button>
-              </div>
+                  {items?.map((item) => (
+                    <label key={item.value} className="flex items-start gap-1">
+                      <input
+                        type="checkbox"
+                        className="mt-0.5 size-4 shrink-0"
+                        checked={draft[key].includes(item.value)}
+                        onChange={(event) => {
+                          const checked = event.target.checked
+                          setDraft((current) => ({
+                            ...current,
+                            [key]: checked
+                              ? [...new Set([...current[key], item.value])]
+                              : current[key].filter(
+                                  (value) => value !== item.value,
+                                ),
+                          }))
+                        }}
+                      />
+                      {item.label}
+                    </label>
+                  ))}
+                  {pending && <span role="status">載入選項中…</span>}
+                  {failed && (
+                    <span role="alert">選項載入失敗，請重新整理頁面。</span>
+                  )}
+                  {!pending && !failed && items?.length === 0 && (
+                    <span>無可用選項</span>
+                  )}
+                </div>
+              </fieldset>
             ))}
-            <DropdownMenuSeparator />
+          </div>
+
+          <div className="flex w-full flex-wrap gap-2">
+            <Button
+              type="submit"
+              size="sm"
+              disabled={Boolean(error) || query.isFetching}
+            >
+              查詢
+            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={clear}>
+              清除條件
+            </Button>
             <Button
               type="button"
-              variant="ghost"
-              className="w-full"
-              onClick={() => {
-                setOrder(keys)
-                setVisibility(
-                  Object.fromEntries(
-                    keys.map((key) => [key, config.fields[key].visible]),
-                  ),
-                )
-                setSizing({})
-              }}
+              size="sm"
+              variant="outline"
+              disabled={query.isFetching}
+              onClick={() => void query.refetch()}
             >
-              恢復預設欄位
+              <RefreshCw className="size-3.5" />
+              刷新
             </Button>
-          </DropdownMenuContent>
-        </DropdownMenu>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={Boolean(error)}
+              onClick={() => setSqlOpen(true)}
+            >
+              SQL
+            </Button>
+          </div>
+          {error && (
+            <p role="alert" className="w-full text-destructive">
+              {error}
+            </p>
+          )}
+        </form>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span>雙擊工單編號查看明細。</span>
+        <div className="ml-auto flex items-center gap-2">
+          {config.enableExport && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={
+                exporting || query.isFetching || query.isError || !total
+              }
+              onClick={() => void exportExcel()}
+            >
+              {exporting ? "正在產生 Excel…" : "下載 Excel（全部頁次）"}
+            </Button>
+          )}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" size="sm" variant="outline">
+                <Settings2 className="size-3.5" />
+                欄位
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="max-h-[65vh] w-80 overflow-y-auto"
+            >
+              <DropdownMenuLabel>欄位顯示與順序</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {order.map((id, index) => (
+                <div key={id} className="flex items-center gap-1 pr-1">
+                  <DropdownMenuCheckboxItem
+                    className="flex-1"
+                    checked={table.getColumn(id)?.getIsVisible()}
+                    disabled={
+                      table.getColumn(id)?.getIsVisible() &&
+                      table.getVisibleLeafColumns().length === 1
+                    }
+                    onCheckedChange={(checked) =>
+                      table.getColumn(id)?.toggleVisibility(Boolean(checked))
+                    }
+                    onSelect={(event) => event.preventDefault()}
+                  >
+                    {config.fields[id as ErpWoFieldKey].label}
+                  </DropdownMenuCheckboxItem>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-6"
+                    aria-label={`${config.fields[id as ErpWoFieldKey].label}往前`}
+                    disabled={index === 0}
+                    onClick={() => moveColumn(index, -1)}
+                  >
+                    <ArrowUp className="size-3" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-6"
+                    aria-label={`${config.fields[id as ErpWoFieldKey].label}往後`}
+                    disabled={index === order.length - 1}
+                    onClick={() => moveColumn(index, 1)}
+                  >
+                    <ArrowDown className="size-3" />
+                  </Button>
+                </div>
+              ))}
+              <DropdownMenuSeparator />
+              <Button
+                type="button"
+                variant="ghost"
+                className="w-full"
+                onClick={() => {
+                  setOrder(keys)
+                  setVisibility(
+                    Object.fromEntries(
+                      keys.map((key) => [key, config.fields[key].visible]),
+                    ),
+                  )
+                  setSizing({})
+                }}
+              >
+                恢復預設欄位
+              </Button>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
       {query.isFetching && <p role="status">查詢中…</p>}
       {query.isError && (
