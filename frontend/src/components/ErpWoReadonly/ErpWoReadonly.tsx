@@ -58,6 +58,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { copyTextToClipboard } from "@/hooks/useCopyToClipboard"
 import useCustomToast from "@/hooks/useCustomToast"
 import {
   dodoReportConfig as config,
@@ -320,7 +321,7 @@ export function ErpWoReadonly() {
                 onClick={async (event) => {
                   event.stopPropagation()
                   try {
-                    await navigator.clipboard.writeText(row.original.wo)
+                    await copyTextToClipboard(row.original.wo)
                     toast.showSuccessToast(`已複製工單：${row.original.wo}`)
                   } catch {
                     toast.showErrorToast(
