@@ -30,6 +30,7 @@ import { Route as LayoutTableDemosSelectionVisibilityRouteImport } from './route
 import { Route as LayoutTableDemosPinningSizingRouteImport } from './routes/_layout/table-demos/pinning-sizing'
 import { Route as LayoutTableDemosExpandingGroupingRouteImport } from './routes/_layout/table-demos/expanding-grouping'
 import { Route as LayoutTableDemosEditablePaginationRouteImport } from './routes/_layout/table-demos/editable-pagination'
+import { Route as LayoutSystemRolesRouteImport } from './routes/_layout/system.roles'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -140,6 +141,11 @@ const LayoutTableDemosEditablePaginationRoute =
     path: '/table-demos/editable-pagination',
     getParentRoute: () => LayoutRoute,
   } as any)
+const LayoutSystemRolesRoute = LayoutSystemRolesRouteImport.update({
+  id: '/system/roles',
+  path: '/system/roles',
+  getParentRoute: () => LayoutRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
@@ -156,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/erp/item-readonly': typeof ErpItemReadonlyRoute
   '/erp/wo-readonly': typeof ErpWoReadonlyRoute
   '/production/whiteboard': typeof ProductionWhiteboardRoute
+  '/system/roles': typeof LayoutSystemRolesRoute
   '/table-demos/editable-pagination': typeof LayoutTableDemosEditablePaginationRoute
   '/table-demos/expanding-grouping': typeof LayoutTableDemosExpandingGroupingRoute
   '/table-demos/pinning-sizing': typeof LayoutTableDemosPinningSizingRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/erp/wo-readonly': typeof ErpWoReadonlyRoute
   '/production/whiteboard': typeof ProductionWhiteboardRoute
   '/': typeof LayoutIndexRoute
+  '/system/roles': typeof LayoutSystemRolesRoute
   '/table-demos/editable-pagination': typeof LayoutTableDemosEditablePaginationRoute
   '/table-demos/expanding-grouping': typeof LayoutTableDemosExpandingGroupingRoute
   '/table-demos/pinning-sizing': typeof LayoutTableDemosPinningSizingRoute
@@ -202,6 +210,7 @@ export interface FileRoutesById {
   '/erp/wo-readonly': typeof ErpWoReadonlyRoute
   '/production/whiteboard': typeof ProductionWhiteboardRoute
   '/_layout/': typeof LayoutIndexRoute
+  '/_layout/system/roles': typeof LayoutSystemRolesRoute
   '/_layout/table-demos/editable-pagination': typeof LayoutTableDemosEditablePaginationRoute
   '/_layout/table-demos/expanding-grouping': typeof LayoutTableDemosExpandingGroupingRoute
   '/_layout/table-demos/pinning-sizing': typeof LayoutTableDemosPinningSizingRoute
@@ -226,6 +235,7 @@ export interface FileRouteTypes {
     | '/erp/item-readonly'
     | '/erp/wo-readonly'
     | '/production/whiteboard'
+    | '/system/roles'
     | '/table-demos/editable-pagination'
     | '/table-demos/expanding-grouping'
     | '/table-demos/pinning-sizing'
@@ -248,6 +258,7 @@ export interface FileRouteTypes {
     | '/erp/wo-readonly'
     | '/production/whiteboard'
     | '/'
+    | '/system/roles'
     | '/table-demos/editable-pagination'
     | '/table-demos/expanding-grouping'
     | '/table-demos/pinning-sizing'
@@ -271,6 +282,7 @@ export interface FileRouteTypes {
     | '/erp/wo-readonly'
     | '/production/whiteboard'
     | '/_layout/'
+    | '/_layout/system/roles'
     | '/_layout/table-demos/editable-pagination'
     | '/_layout/table-demos/expanding-grouping'
     | '/_layout/table-demos/pinning-sizing'
@@ -439,6 +451,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutTableDemosEditablePaginationRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/system/roles': {
+      id: '/_layout/system/roles'
+      path: '/system/roles'
+      fullPath: '/system/roles'
+      preLoaderRoute: typeof LayoutSystemRolesRouteImport
+      parentRoute: typeof LayoutRoute
+    }
   }
 }
 
@@ -450,6 +469,7 @@ interface LayoutRouteChildren {
   LayoutTestTabRoute: typeof LayoutTestTabRoute
   LayoutTestTab2Route: typeof LayoutTestTab2Route
   LayoutIndexRoute: typeof LayoutIndexRoute
+  LayoutSystemRolesRoute: typeof LayoutSystemRolesRoute
   LayoutTableDemosEditablePaginationRoute: typeof LayoutTableDemosEditablePaginationRoute
   LayoutTableDemosExpandingGroupingRoute: typeof LayoutTableDemosExpandingGroupingRoute
   LayoutTableDemosPinningSizingRoute: typeof LayoutTableDemosPinningSizingRoute
@@ -466,6 +486,7 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutTestTabRoute: LayoutTestTabRoute,
   LayoutTestTab2Route: LayoutTestTab2Route,
   LayoutIndexRoute: LayoutIndexRoute,
+  LayoutSystemRolesRoute: LayoutSystemRolesRoute,
   LayoutTableDemosEditablePaginationRoute:
     LayoutTableDemosEditablePaginationRoute,
   LayoutTableDemosExpandingGroupingRoute:

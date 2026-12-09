@@ -2,6 +2,7 @@ import uuid
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import bindparam, text
 from sqlalchemy.engine import RowMapping
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import col, func, select
@@ -16,6 +17,7 @@ from app.api.routes.dodo_crud import (
 from app.models import (
     Menu,
     MenuCreate,
+    MenuListPublic,
     MenuPublic,
     MenusPublic,
     MenuUpdate,
@@ -146,6 +148,52 @@ def ensureMenuCanBeDeleted(session: SessionDep, id: uuid.UUID) -> None:
         raise HTTPException(status_code=409, detail="Menu has user overrides")
 
 
+ROLE_GRANT_QUERY = text(
+    """SELECT rm.menu_id, r.code, r.name, r.is_active
+    FROM dbo.role_menu rm
+    JOIN dbo.[role] r ON r.id = rm.role_id
+    WHERE rm.menu_id IN :menu_ids
+    ORDER BY r.sort_order, r.code"""
+).bindparams(bindparam("menu_ids", expanding=True))
+
+# 與側邊選單、使用者管理使用同一個最終權限 View
+VISIBLE_USER_QUERY = text(
+    """SELECT v.menu_id, u.account_no, u.full_name, u.is_active,
+      CASE WHEN o.effect = 'allow' THEN 1 ELSE 0 END AS override_allow
+    FROM dbo.view_user_visible_menu v
+    JOIN dbo.[user] u ON u.id = v.user_id
+    LEFT JOIN dbo.user_menu_override o
+      ON o.user_id = v.user_id AND o.menu_id = v.menu_id
+    WHERE v.menu_id IN :menu_ids
+    ORDER BY u.account_no, u.id"""
+).bindparams(bindparam("menu_ids", expanding=True))
+
+
+# 批次讀取本頁選單的授權角色與可見使用者，避免逐筆查詢
+def readMenuAccess(
+    session: SessionDep, menu_ids: list[uuid.UUID]
+) -> tuple[dict[uuid.UUID, list[str]], dict[uuid.UUID, list[str]]]:
+    roles: dict[uuid.UUID, list[str]] = {}
+    users: dict[uuid.UUID, list[str]] = {}
+    if not menu_ids:
+        return roles, users
+    params = {"menu_ids": [str(menu_id) for menu_id in menu_ids]}
+
+    for row in session.execute(ROLE_GRANT_QUERY, params).mappings():
+        inactive = "" if row["is_active"] else "（停用）"
+        roles.setdefault(uuid.UUID(str(row["menu_id"])), []).append(
+            f"{row['name']} ({row['code']}){inactive}"
+        )
+    for row in session.execute(VISIBLE_USER_QUERY, params).mappings():
+        inactive = "" if row["is_active"] else "（停用）"
+        allowed = " · 個別允許" if row["override_allow"] else ""
+        users.setdefault(uuid.UUID(str(row["menu_id"])), []).append(
+            f"{row['full_name'] or '未命名'} "
+            f"({row['account_no'] or '未設定帳號'}){inactive}{allowed}"
+        )
+    return roles, users
+
+
 # 讀取管理用 menu 清單
 @router.get("/", response_model=MenusPublic)
 def read_menus(session: SessionDep, skip: int = 0, limit: int = 100) -> Any:
@@ -157,7 +205,14 @@ def read_menus(session: SessionDep, skip: int = 0, limit: int = 100) -> Any:
         .limit(limit)
     )
     menus = session.exec(statement).all()
-    menus_public = [MenuPublic.model_validate(menu) for menu in menus]
+    roles, users = readMenuAccess(session, [menu.id for menu in menus])
+    menus_public = [
+        MenuListPublic.model_validate(
+            menu,
+            update={"roles": roles.get(menu.id, []), "users": users.get(menu.id, [])},
+        )
+        for menu in menus
+    ]
 
     return MenusPublic(data=menus_public, count=count)
 

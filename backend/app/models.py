@@ -60,12 +60,15 @@ class UserUpdateMe(SQLModel):
 
 
 class UpdatePassword(SQLModel):
-    current_password: str = Field(min_length=8, max_length=128)
+    current_password: str = Field(min_length=1, max_length=255)
     new_password: str = Field(min_length=8, max_length=128)
 
 
 # Database model, database table inferred from class name
 class User(UserBase, table=True):
+    # 登入來源；密碼僅供驗證，不加入公開回應模型。
+    account_no: str | None = Field(default=None, max_length=255)
+    password: str | None = Field(default=None, max_length=255, exclude=True, repr=False)
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     hashed_password: str
     created_at: datetime = Field(
@@ -94,14 +97,28 @@ class User(UserBase, table=True):
 
 # Properties to return via API, id is always required
 class UserPublic(UserBase):
+    # 相容已匯入且暫以帳號填入 email 的資料；輸入模型仍驗證 Email。
+    email: str = Field(max_length=255)
+    account_no: str | None = None
     id: uuid.UUID
     created_at: datetime
     updated_at: datetime
     last_login_at: datetime | None = None
 
 
+class UserVisibleMenuPublic(SQLModel):
+    key: str
+    label: str
+    override_allow: bool = False
+
+
+class UserListPublic(UserPublic):
+    roles: list[str] = Field(default_factory=list)
+    menus: list[UserVisibleMenuPublic] = Field(default_factory=list)
+
+
 class UsersPublic(SQLModel):
-    data: list[UserPublic]
+    data: list[UserListPublic]
     count: int
 
 
@@ -239,8 +256,14 @@ class MenuPublic(MenuBase):
     created_at: datetime
 
 
+# 選單管理清單附帶授權角色與最終可見使用者
+class MenuListPublic(MenuPublic):
+    roles: list[str] = []
+    users: list[str] = []
+
+
 class MenusPublic(SQLModel):
-    data: list[MenuPublic]
+    data: list[MenuListPublic]
     count: int
 
 

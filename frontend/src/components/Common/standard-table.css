@@ -1,0 +1,96 @@
+/* 一般管理表格的共用緊湊規格。僅明確套用此 class 的區域生效，ERP 不引用。 */
+.standard-table-compact {
+  --standard-table-font-size: 13px;
+  --standard-table-header-height: 32px;
+  --standard-table-row-height: 34px;
+  --standard-table-control-size: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.standard-table-compact [data-slot="table"] {
+  table-layout: fixed;
+  font-size: var(--standard-table-font-size);
+  line-height: 20px;
+}
+
+.standard-table-compact [data-slot="table-head"] {
+  height: var(--standard-table-header-height);
+  padding: 0 12px;
+  font-size: var(--standard-table-font-size);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.standard-table-compact [data-slot="table-cell"] {
+  height: var(--standard-table-row-height);
+  padding: 6px 12px;
+}
+
+.standard-table-compact .standard-table-value,
+.standard-table-compact .standard-table-value > span,
+.standard-table-compact .standard-table-value > div > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.standard-table-compact [data-column="actions"] {
+  width: 52px;
+  padding: 2px 12px;
+}
+
+.standard-table-compact [data-slot="badge"] {
+  height: 20px;
+  padding: 0 6px;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.standard-table-compact [data-column="actions"] button {
+  width: var(--standard-table-control-size);
+  height: var(--standard-table-control-size);
+}
+
+.standard-table-compact .standard-table-pagination {
+  font-size: var(--standard-table-font-size);
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+/* 窄畫面橫向捲動，保留姓名與操作欄的可讀性。 */
+.standard-table-compact [data-slot="table"] {
+  min-width: 560px;
+}
+
+.standard-table-compact [data-slot="skeleton"].size-8 {
+  width: 20px;
+  height: 20px;
+}
+
+.standard-table-compact .standard-table-pagination .text-sm {
+  font-size: var(--standard-table-font-size);
+}
+
+.standard-table-compact .standard-table-pagination button {
+  height: var(--standard-table-control-size);
+}
+
+.standard-table-compact .standard-table-pagination button.w-8 {
+  width: var(--standard-table-control-size);
+}
+
+.standard-table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.standard-table-toolbar > button {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 13px;
+}

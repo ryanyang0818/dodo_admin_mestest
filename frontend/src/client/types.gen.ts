@@ -438,6 +438,22 @@ export type MenuCreate = {
     parent_id?: (string | null);
 };
 
+export type MenuListPublic = {
+    key: string;
+    label: string;
+    path?: (string | null);
+    sort_order?: number;
+    icon?: (string | null);
+    is_active?: boolean;
+    is_visible?: boolean;
+    access_policy?: string;
+    id: string;
+    parent_id?: (string | null);
+    created_at: string;
+    roles?: Array<(string)>;
+    users?: Array<(string)>;
+};
+
 export type MenuPublic = {
     key: string;
     label: string;
@@ -453,7 +469,7 @@ export type MenuPublic = {
 };
 
 export type MenusPublic = {
-    data: Array<MenuPublic>;
+    data: Array<MenuListPublic>;
     count: number;
 };
 
@@ -750,6 +766,19 @@ export type QaEdcParameterResponse = {
     count: number;
 };
 
+export type RoleMemberCandidate = {
+    id: string;
+    account_no?: (string | null);
+    full_name?: (string | null);
+    is_active: boolean;
+    assigned: boolean;
+};
+
+export type RoleMembersUpdate = {
+    add_user_ids?: Array<(string)>;
+    remove_user_ids?: Array<(string)>;
+};
+
 export type RoleMenuItem = {
     key: string;
     label: string;
@@ -769,12 +798,20 @@ export type RoleReportRow = {
     is_active: boolean;
     sort_order: number;
     user_count: number;
+    users: Array<RoleUserItem>;
     menu_count: number;
     menu_keys: Array<(string)>;
     menu_labels: Array<(string)>;
     menus: Array<RoleMenuItem>;
     created_at: string;
     updated_at: string;
+};
+
+export type RoleUserItem = {
+    id: string;
+    account_no?: (string | null);
+    full_name?: (string | null);
+    is_active: boolean;
 };
 
 export type TodoCreate = {
@@ -900,11 +937,26 @@ export type UserCreate = {
     password: string;
 };
 
+export type UserListPublic = {
+    email: string;
+    is_active?: boolean;
+    is_superuser?: boolean;
+    full_name?: (string | null);
+    account_no?: (string | null);
+    id: string;
+    created_at: string;
+    updated_at: string;
+    last_login_at?: (string | null);
+    roles?: Array<(string)>;
+    menus?: Array<UserVisibleMenuPublic>;
+};
+
 export type UserPublic = {
     email: string;
     is_active?: boolean;
     is_superuser?: boolean;
     full_name?: (string | null);
+    account_no?: (string | null);
     id: string;
     created_at: string;
     updated_at: string;
@@ -937,7 +989,7 @@ export type UserReportRow = {
 };
 
 export type UsersPublic = {
-    data: Array<UserPublic>;
+    data: Array<UserListPublic>;
     count: number;
 };
 
@@ -952,6 +1004,12 @@ export type UserUpdate = {
 export type UserUpdateMe = {
     full_name?: (string | null);
     email?: (string | null);
+};
+
+export type UserVisibleMenuPublic = {
+    key: string;
+    label: string;
+    override_allow?: boolean;
 };
 
 export type ValidationError = {
@@ -1431,6 +1489,21 @@ export type PageSystemMenusDeleteMenuData = {
 export type PageSystemMenusDeleteMenuResponse = (Message);
 
 export type PageSystemRoleReportReadRoleReportResponse = (RoleReportResponse);
+
+export type PageSystemRolesReadRoleReportResponse = (RoleReportResponse);
+
+export type PageSystemRolesReadRoleMembersData = {
+    roleId: string;
+};
+
+export type PageSystemRolesReadRoleMembersResponse = (Array<RoleMemberCandidate>);
+
+export type PageSystemRolesUpdateRoleMembersData = {
+    requestBody: RoleMembersUpdate;
+    roleId: string;
+};
+
+export type PageSystemRolesUpdateRoleMembersResponse = (Message);
 
 export type PageTodoReportReadTodoReportResponse = (TodoReportResponse);
 

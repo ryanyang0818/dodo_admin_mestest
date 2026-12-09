@@ -3309,6 +3309,110 @@ export const MenuCreateSchema = {
     title: 'MenuCreate'
 } as const;
 
+export const MenuListPublicSchema = {
+    properties: {
+        key: {
+            type: 'string',
+            maxLength: 100,
+            minLength: 1,
+            title: 'Key'
+        },
+        label: {
+            type: 'string',
+            maxLength: 100,
+            minLength: 1,
+            title: 'Label'
+        },
+        path: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 255
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Path'
+        },
+        sort_order: {
+            type: 'integer',
+            minimum: 0,
+            title: 'Sort Order',
+            default: 0
+        },
+        icon: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 100
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Icon'
+        },
+        is_active: {
+            type: 'boolean',
+            title: 'Is Active',
+            default: true
+        },
+        is_visible: {
+            type: 'boolean',
+            title: 'Is Visible',
+            default: true
+        },
+        access_policy: {
+            type: 'string',
+            maxLength: 30,
+            title: 'Access Policy',
+            default: 'role'
+        },
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        parent_id: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Parent Id'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        },
+        roles: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Roles',
+            default: []
+        },
+        users: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Users',
+            default: []
+        }
+    },
+    type: 'object',
+    required: ['key', 'label', 'id', 'created_at'],
+    title: 'MenuListPublic'
+} as const;
+
 export const MenuPublicSchema = {
     properties: {
         key: {
@@ -3570,7 +3674,7 @@ export const MenusPublicSchema = {
     properties: {
         data: {
             items: {
-                '$ref': '#/components/schemas/MenuPublic'
+                '$ref': '#/components/schemas/MenuListPublic'
             },
             type: 'array',
             title: 'Data'
@@ -5123,6 +5227,73 @@ export const QaEdcParameterResponseSchema = {
     title: 'QaEdcParameterResponse'
 } as const;
 
+export const RoleMemberCandidateSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            title: 'Id'
+        },
+        account_no: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Account No'
+        },
+        full_name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Full Name'
+        },
+        is_active: {
+            type: 'boolean',
+            title: 'Is Active'
+        },
+        assigned: {
+            type: 'boolean',
+            title: 'Assigned'
+        }
+    },
+    type: 'object',
+    required: ['id', 'is_active', 'assigned'],
+    title: 'RoleMemberCandidate'
+} as const;
+
+export const RoleMembersUpdateSchema = {
+    properties: {
+        add_user_ids: {
+            items: {
+                type: 'string',
+                format: 'uuid'
+            },
+            type: 'array',
+            title: 'Add User Ids',
+            default: []
+        },
+        remove_user_ids: {
+            items: {
+                type: 'string',
+                format: 'uuid'
+            },
+            type: 'array',
+            title: 'Remove User Ids',
+            default: []
+        }
+    },
+    type: 'object',
+    title: 'RoleMembersUpdate'
+} as const;
+
 export const RoleMenuItemSchema = {
     properties: {
         key: {
@@ -5206,6 +5377,13 @@ export const RoleReportRowSchema = {
             type: 'integer',
             title: 'User Count'
         },
+        users: {
+            items: {
+                '$ref': '#/components/schemas/RoleUserItem'
+            },
+            type: 'array',
+            title: 'Users'
+        },
         menu_count: {
             type: 'integer',
             title: 'Menu Count'
@@ -5243,8 +5421,46 @@ export const RoleReportRowSchema = {
         }
     },
     type: 'object',
-    required: ['id', 'code', 'name', 'is_active', 'sort_order', 'user_count', 'menu_count', 'menu_keys', 'menu_labels', 'menus', 'created_at', 'updated_at'],
+    required: ['id', 'code', 'name', 'is_active', 'sort_order', 'user_count', 'users', 'menu_count', 'menu_keys', 'menu_labels', 'menus', 'created_at', 'updated_at'],
     title: 'RoleReportRow'
+} as const;
+
+export const RoleUserItemSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            title: 'Id'
+        },
+        account_no: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Account No'
+        },
+        full_name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Full Name'
+        },
+        is_active: {
+            type: 'boolean',
+            title: 'Is Active'
+        }
+    },
+    type: 'object',
+    required: ['id', 'is_active'],
+    title: 'RoleUserItem'
 } as const;
 
 export const TodoCreateSchema = {
@@ -5841,8 +6057,8 @@ export const UpdatePasswordSchema = {
     properties: {
         current_password: {
             type: 'string',
-            maxLength: 128,
-            minLength: 8,
+            maxLength: 255,
+            minLength: 1,
             title: 'Current Password'
         },
         new_password: {
@@ -5899,12 +6115,11 @@ export const UserCreateSchema = {
     title: 'UserCreate'
 } as const;
 
-export const UserPublicSchema = {
+export const UserListPublicSchema = {
     properties: {
         email: {
             type: 'string',
             maxLength: 255,
-            format: 'email',
             title: 'Email'
         },
         is_active: {
@@ -5928,6 +6143,104 @@ export const UserPublicSchema = {
                 }
             ],
             title: 'Full Name'
+        },
+        account_no: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Account No'
+        },
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        },
+        updated_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Updated At'
+        },
+        last_login_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Last Login At'
+        },
+        roles: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Roles'
+        },
+        menus: {
+            items: {
+                '$ref': '#/components/schemas/UserVisibleMenuPublic'
+            },
+            type: 'array',
+            title: 'Menus'
+        }
+    },
+    type: 'object',
+    required: ['email', 'id', 'created_at', 'updated_at'],
+    title: 'UserListPublic'
+} as const;
+
+export const UserPublicSchema = {
+    properties: {
+        email: {
+            type: 'string',
+            maxLength: 255,
+            title: 'Email'
+        },
+        is_active: {
+            type: 'boolean',
+            title: 'Is Active',
+            default: true
+        },
+        is_superuser: {
+            type: 'boolean',
+            title: 'Is Superuser',
+            default: false
+        },
+        full_name: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 255
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Full Name'
+        },
+        account_no: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Account No'
         },
         id: {
             type: 'string',
@@ -6179,11 +6492,32 @@ export const UserUpdateMeSchema = {
     title: 'UserUpdateMe'
 } as const;
 
+export const UserVisibleMenuPublicSchema = {
+    properties: {
+        key: {
+            type: 'string',
+            title: 'Key'
+        },
+        label: {
+            type: 'string',
+            title: 'Label'
+        },
+        override_allow: {
+            type: 'boolean',
+            title: 'Override Allow',
+            default: false
+        }
+    },
+    type: 'object',
+    required: ['key', 'label'],
+    title: 'UserVisibleMenuPublic'
+} as const;
+
 export const UsersPublicSchema = {
     properties: {
         data: {
             items: {
-                '$ref': '#/components/schemas/UserPublic'
+                '$ref': '#/components/schemas/UserListPublic'
             },
             type: 'array',
             title: 'Data'

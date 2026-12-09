@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Trash2 } from "lucide-react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 
 import { UsersService } from "@/client"
@@ -21,11 +21,13 @@ import { handleError } from "@/utils"
 
 interface DeleteUserProps {
   id: string
+  label: string
   onSuccess: () => void
 }
 
-const DeleteUser = ({ id, onSuccess }: DeleteUserProps) => {
+const DeleteUser = ({ id, label, onSuccess }: DeleteUserProps) => {
   const [isOpen, setIsOpen] = useState(false)
+  const cancelButton = useRef<HTMLButtonElement>(null)
   const queryClient = useQueryClient()
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const { handleSubmit } = useForm()
@@ -48,6 +50,7 @@ const DeleteUser = ({ id, onSuccess }: DeleteUserProps) => {
   })
 
   const onSubmit = async () => {
+    if (!isOpen || mutation.isPending) return
     mutation.mutate(id)
   }
 
@@ -61,21 +64,30 @@ const DeleteUser = ({ id, onSuccess }: DeleteUserProps) => {
         <Trash2 />
         Delete User
       </DropdownMenuItem>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent
+        className="sm:max-w-md"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault()
+          cancelButton.current?.focus()
+        }}
+      >
         <form onSubmit={handleSubmit(onSubmit)}>
           <DialogHeader>
-            <DialogTitle>Delete User</DialogTitle>
+            <DialogTitle>確認刪除使用者</DialogTitle>
             <DialogDescription>
-              All items associated with this user will also be{" "}
-              <strong>permanently deleted.</strong> Are you sure? You will not
-              be able to undo this action.
+              確定要刪除「{label}」嗎？此操作無法復原，相關資料也可能一併刪除。
             </DialogDescription>
           </DialogHeader>
 
           <DialogFooter className="mt-4">
             <DialogClose asChild>
-              <Button variant="outline" disabled={mutation.isPending}>
-                Cancel
+              <Button
+                ref={cancelButton}
+                type="button"
+                variant="outline"
+                disabled={mutation.isPending}
+              >
+                取消
               </Button>
             </DialogClose>
             <LoadingButton
@@ -83,7 +95,7 @@ const DeleteUser = ({ id, onSuccess }: DeleteUserProps) => {
               type="submit"
               loading={mutation.isPending}
             >
-              Delete
+              確認刪除
             </LoadingButton>
           </DialogFooter>
         </form>

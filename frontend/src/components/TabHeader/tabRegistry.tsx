@@ -18,6 +18,7 @@ import { MesWoReport } from "@/components/MesWoReport/MesWoReport"
 import { MesWorkReport } from "@/components/MesWorkReport/MesWorkReport"
 import { ProductionWhiteboard } from "@/components/ProductionWhiteboard/ProductionWhiteboard"
 import { RoleReport } from "@/components/RoleReport/RoleReport"
+import { RoleManagement } from "@/components/Roles/RoleManagement"
 import type { TabKey } from "@/components/TabHeader/types"
 import { TodoReport } from "@/components/TodoReport/TodoReport"
 import { TodosView } from "@/components/Todos/TodosView"
@@ -60,6 +61,7 @@ export const tabRegistry: Record<TabKey, TabDefinition> = {
   "system.users": {
     component: AdminView,
   },
+  "system.roles": { component: RoleManagement },
   "system.menus": {
     component: MenusCRUDV2,
   },

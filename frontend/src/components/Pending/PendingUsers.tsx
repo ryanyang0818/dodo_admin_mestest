@@ -13,8 +13,10 @@ const PendingUsers = () => (
     <TableHeader>
       <TableRow>
         <TableHead>Full Name</TableHead>
-        <TableHead>Email</TableHead>
-        <TableHead>Role</TableHead>
+        <TableHead>Account</TableHead>
+        <TableHead>帳號類型</TableHead>
+        <TableHead>角色數量</TableHead>
+        <TableHead>選單數量</TableHead>
         <TableHead>Status</TableHead>
         <TableHead>
           <span className="sr-only">Actions</span>
@@ -32,6 +34,12 @@ const PendingUsers = () => (
           </TableCell>
           <TableCell>
             <Skeleton className="h-5 w-20 rounded-full" />
+          </TableCell>
+          <TableCell>
+            <Skeleton className="h-4 w-8" />
+          </TableCell>
+          <TableCell>
+            <Skeleton className="h-4 w-8" />
           </TableCell>
           <TableCell>
             <div className="flex items-center gap-2">

@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Suspense } from "react"
 
-import { type UserPublic, UsersService } from "@/client"
+import { UsersService } from "@/client"
 import AddUser from "@/components/Admin/AddUser"
 import { columns, type UserTableData } from "@/components/Admin/columns"
 import { DataTable } from "@/components/Common/DataTable"
@@ -22,18 +22,24 @@ function UsersTableContent() {
   const { user: currentUser } = useAuth()
   const { data: users } = useSuspenseQuery(getUsersQueryOptions())
 
-  const tableData: UserTableData[] = users.data.map((user: UserPublic) => ({
+  const tableData: UserTableData[] = users.data.map((user) => ({
     ...user,
     isCurrentUser: currentUser?.id === user.id,
   }))
 
-  return <DataTable columns={columns} data={tableData} />
+  return <DataTable columns={columns} data={tableData} density="compact" />
 }
 
 // 以 Suspense 包裹 Admin 使用者資料表
 function UsersTable() {
   return (
-    <Suspense fallback={<PendingUsers />}>
+    <Suspense
+      fallback={
+        <div className="standard-table-compact">
+          <PendingUsers />
+        </div>
+      }
+    >
       <UsersTableContent />
     </Suspense>
   )
@@ -42,16 +48,18 @@ function UsersTable() {
 // Admin 純內容元件，供 Router 頁面以外的 Tab Header 工作區重用
 export function AdminView() {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-2">
       <PageHeader
         tabKey="system.users"
         title="Users"
         description="Manage user accounts and permissions"
       />
-      <div className="flex justify-end">
-        <AddUser />
+      <div className="flex w-[880px] max-w-full flex-col gap-2">
+        <div className="standard-table-toolbar">
+          <AddUser />
+        </div>
+        <UsersTable />
       </div>
-      <UsersTable />
     </div>
   )
 }

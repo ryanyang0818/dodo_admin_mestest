@@ -9,7 +9,6 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   type PaginationState,
-  type RowSelectionState,
   type SortingState,
   useReactTable,
   type VisibilityState,
@@ -19,6 +18,7 @@ import {
   ArrowUp,
   ArrowUpDown,
   Download,
+  EllipsisVertical,
   ExternalLink,
   Filter,
   PanelRightClose,
@@ -44,17 +44,19 @@ import {
 
 import {
   type MenuCreate,
-  type MenuPublic,
+  type MenuListPublic,
   PageSystemMenusService,
 } from "@/client"
 import { PageHeader } from "@/components/Common/PageHeader"
-import { Badge } from "@/components/ui/badge"
+import { StandardTablePagination } from "@/components/Common/StandardTablePagination"
+import "@/components/Common/standard-table.css"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -69,6 +71,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import useCustomToast from "@/hooks/useCustomToast"
 import { visibleMenuTreeQueryKey } from "@/hooks/useVisibleMenuTree"
 import { cn } from "@/lib/utils"
@@ -79,7 +86,7 @@ import {
   type MenusCRUDV2FieldKey,
 } from "./dodo-crud-v2.config"
 
-type MenuRow = MenuPublic
+type MenuRow = MenuListPublic
 type MenuMap = Map<string, MenuRow>
 type EditorState = { mode: "create" } | { mode: "update"; row: MenuRow }
 type FormState = {
@@ -103,12 +110,18 @@ type SavedState = {
 
 const QUERY_KEY = [dodoCrudV2Config.menuKey]
 const STORAGE_KEY = `dodo-crud-v2:${dodoCrudV2Config.menuKey}:v1`
-const PAGE_SIZE_OPTIONS = [10, 25, 50, 100]
+// 與 StandardTablePagination 的選項一致；MAX_SAFE_INTEGER 代表全部
+const PAGE_SIZE_OPTIONS = [25, 50, 100, Number.MAX_SAFE_INTEGER]
 const API_PAGE_SIZE = 100
 const PANEL_DEFAULT_WIDTH = 800
 const PANEL_MIN_WIDTH = 360
 const ROOT_FILTER_VALUE = "__root__"
 const MENU_KEY_PATTERN = /^[a-z0-9]+(?:[._-][a-z0-9]+)*$/
+// 由後端彙整的唯讀欄位，固定排在選單名稱後面
+const ACCESS_COLUMNS = [
+  { id: "role_count", field: "roles", title: "角色數量" },
+  { id: "user_count", field: "users", title: "使用者數量" },
+] as const
 const fieldEntries = Object.entries(dodoCrudV2Config.fields) as Array<
   [MenusCRUDV2FieldKey, (typeof dodoCrudV2Config.fields)[MenusCRUDV2FieldKey]]
 >
@@ -332,6 +345,34 @@ function filterFieldValue(
     .includes(String(filterValue).toLocaleLowerCase("zh-TW"))
 }
 
+// 顯示數量，hover 或聚焦時列出清單
+function CountTooltip({ items, name }: { items: string[]; name: string }) {
+  if (!items.length) return <span className="text-muted-foreground">0</span>
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          className="rounded px-1 text-primary underline decoration-dotted underline-offset-4 focus-visible:outline-2"
+          aria-label={`${name}，共 ${items.length} 筆`}
+        >
+          {items.length}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent
+        side="top"
+        className="max-h-80 max-w-md overflow-y-auto text-left"
+      >
+        <ul className="space-y-1">
+          {items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
 // 選單管理 Report Studio 等級 CRUD 頁面
 export function MenusCRUDV2() {
   const hostRef = useRef<HTMLElement>(null)
@@ -359,9 +400,10 @@ export function MenusCRUDV2() {
   )
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
-    pageSize: savedState.pageSize ?? 25,
+    pageSize: PAGE_SIZE_OPTIONS.includes(savedState.pageSize ?? 0)
+      ? (savedState.pageSize as number)
+      : 50,
   })
-  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [editor, setEditor] = useState<EditorState | null>(null)
   const [form, setForm] = useState<FormState>(getFormState(null))
@@ -411,7 +453,6 @@ export function MenusCRUDV2() {
     onSuccess: () => {
       showSuccessToast("選單已儲存")
       closeEditor()
-      setRowSelection({})
     },
     onError: handleError.bind(showErrorToast),
     onSettled: invalidateMenus,
@@ -420,32 +461,8 @@ export function MenusCRUDV2() {
   const deleteMutation = useMutation({
     mutationFn: (row: MenuRow) =>
       PageSystemMenusService.deleteMenu({ id: row.id }),
-    onSuccess: () => {
-      showSuccessToast("選單已刪除")
-      setRowSelection({})
-    },
+    onSuccess: () => showSuccessToast("選單已刪除"),
     onError: handleError.bind(showErrorToast),
-    onSettled: invalidateMenus,
-  })
-
-  const batchDeleteMutation = useMutation({
-    mutationFn: async (rows: MenuRow[]) => {
-      const results = await Promise.allSettled(
-        rows.map((row) => PageSystemMenusService.deleteMenu({ id: row.id })),
-      )
-      return {
-        successCount: results.filter((result) => result.status === "fulfilled")
-          .length,
-        failureCount: results.filter((result) => result.status === "rejected")
-          .length,
-      }
-    },
-    onSuccess: ({ successCount, failureCount }) => {
-      if (successCount) showSuccessToast(`已刪除 ${successCount} 筆選單`)
-      if (failureCount)
-        showErrorToast(`${failureCount} 筆選單因階層或權限引用無法刪除`)
-      setRowSelection({})
-    },
     onSettled: invalidateMenus,
   })
 
@@ -467,19 +484,6 @@ export function MenusCRUDV2() {
       deleteMutation.mutate(row)
     },
     [deleteMutation],
-  )
-
-  // 確認後逐筆呼叫既有 Delete API
-  const requestBatchDelete = useCallback(
-    (rows: MenuRow[]) => {
-      if (
-        !rows.length ||
-        !window.confirm(`確定刪除選取的 ${rows.length} 筆選單？`)
-      )
-        return
-      batchDeleteMutation.mutate(rows)
-    },
-    [batchDeleteMutation],
   )
 
   useEffect(() => {
@@ -613,7 +617,7 @@ export function MenusCRUDV2() {
         <Button
           type="button"
           variant="ghost"
-          className="-ml-3 h-8"
+          className="-ml-3 h-7 text-[13px]"
           disabled={!column.getCanSort()}
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
@@ -623,86 +627,98 @@ export function MenusCRUDV2() {
       ),
       cell: ({ getValue }) => {
         const value = getValue()
+        const text = formatFieldValue(key, value, menuById)
         if (field.format === "boolean")
           return (
-            <Badge variant={value ? "default" : "outline"}>
-              {formatFieldValue(key, value, menuById)}
-            </Badge>
+            <span className="inline-flex items-center gap-2">
+              <span
+                className={cn(
+                  "size-2 rounded-full",
+                  value ? "bg-green-500" : "bg-gray-400",
+                )}
+              />
+              {text}
+            </span>
           )
-        return (
-          <span className="whitespace-normal">
-            {formatFieldValue(key, value, menuById)}
-          </span>
-        )
+        return <span title={text}>{text}</span>
       },
     }),
   )
 
+  const hasRowActions =
+    dodoCrudV2Config.enableUpdate || dodoCrudV2Config.enableDelete
+  const accessColumns = ACCESS_COLUMNS.map(
+    ({ id, field, title }): ColumnDef<MenuRow> => ({
+      id,
+      size: 120,
+      accessorFn: (row) => row[field]?.length ?? 0,
+      enableColumnFilter: false,
+      enableHiding: false,
+      header: ({ column }) => (
+        <Button
+          type="button"
+          variant="ghost"
+          className="-ml-3 h-7 text-[13px]"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
+          {title}
+          <ArrowUpDown className="ml-1 size-3.5" />
+        </Button>
+      ),
+      cell: ({ row }) => (
+        <CountTooltip
+          items={row.original[field] ?? []}
+          name={`${row.original.label}的${title}`}
+        />
+      ),
+    }),
+  )
   const columns: ColumnDef<MenuRow>[] = [
-    ...(dodoCrudV2Config.enableUpdate ||
-    dodoCrudV2Config.enableDelete ||
-    dodoCrudV2Config.enableBatchDelete
-      ? [
-          {
-            id: "select",
-            header: ({ table }) => (
-              <Checkbox
-                aria-label="選取本頁全部"
-                checked={
-                  table.getIsAllPageRowsSelected() ||
-                  (table.getIsSomePageRowsSelected() && "indeterminate")
-                }
-                onCheckedChange={(value) =>
-                  table.toggleAllPageRowsSelected(Boolean(value))
-                }
-              />
-            ),
-            cell: ({ row }) => (
-              <Checkbox
-                aria-label={`選取 ${row.original.label}`}
-                checked={row.getIsSelected()}
-                onCheckedChange={(value) => row.toggleSelected(Boolean(value))}
-              />
-            ),
-            enableHiding: false,
-            enableSorting: false,
-          } satisfies ColumnDef<MenuRow>,
-        ]
-      : []),
     ...dataColumns,
-    ...(dodoCrudV2Config.enableUpdate || dodoCrudV2Config.enableDelete
+    ...accessColumns,
+    ...(hasRowActions
       ? [
           {
             id: "actions",
-            header: "操作",
+            size: 52,
+            header: () => <span className="sr-only">操作</span>,
             cell: ({ row }) => (
-              <div className="flex items-center">
-                {dodoCrudV2Config.enableUpdate && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`修改 ${row.original.label}`}
-                    disabled={saveMutation.isPending}
-                    onClick={() =>
-                      openEditor({ mode: "update", row: row.original })
-                    }
-                  >
-                    <Pencil className="size-4" />
-                  </Button>
-                )}
-                {dodoCrudV2Config.enableDelete && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`刪除 ${row.original.label}`}
-                    disabled={deleteMutation.isPending}
-                    onClick={() => requestDelete(row.original)}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                )}
+              <div className="flex justify-end">
+                <DropdownMenu modal={false}>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`選單操作：${row.original.label}`}
+                    >
+                      <EllipsisVertical />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {dodoCrudV2Config.enableUpdate && (
+                      <DropdownMenuItem
+                        disabled={saveMutation.isPending}
+                        onSelect={() =>
+                          openEditor({ mode: "update", row: row.original })
+                        }
+                      >
+                        <Pencil />
+                        修改
+                      </DropdownMenuItem>
+                    )}
+                    {dodoCrudV2Config.enableDelete && (
+                      <DropdownMenuItem
+                        variant="destructive"
+                        disabled={deleteMutation.isPending}
+                        onSelect={() => requestDelete(row.original)}
+                      >
+                        <Trash2 />
+                        刪除
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             ),
             enableHiding: false,
@@ -713,15 +729,12 @@ export function MenusCRUDV2() {
   ]
 
   const resolvedColumnOrder = [
-    ...(dodoCrudV2Config.enableUpdate ||
-    dodoCrudV2Config.enableDelete ||
-    dodoCrudV2Config.enableBatchDelete
-      ? ["select"]
-      : []),
-    ...columnOrder,
-    ...(dodoCrudV2Config.enableUpdate || dodoCrudV2Config.enableDelete
-      ? ["actions"]
-      : []),
+    ...columnOrder.flatMap((id) =>
+      id === "label"
+        ? [id, ...ACCESS_COLUMNS.map((column) => column.id)]
+        : [id],
+    ),
+    ...(hasRowActions ? ["actions"] : []),
   ]
 
   const table = useReactTable({
@@ -734,14 +747,12 @@ export function MenusCRUDV2() {
       columnVisibility,
       columnOrder: resolvedColumnOrder,
       pagination,
-      rowSelection,
     },
     onGlobalFilterChange: setGlobalFilter,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
     onPaginationChange: setPagination,
-    onRowSelectionChange: setRowSelection,
     getRowId: (row) => row.id,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -762,9 +773,6 @@ export function MenusCRUDV2() {
   })
 
   const filteredRows = table.getSortedRowModel().rows
-  const selectedRows = table.getSelectedRowModel().rows
-  const selectedRow =
-    selectedRows.length === 1 ? selectedRows[0].original : null
   const excludedParentIds = useMemo(() => {
     if (editor?.mode !== "update") return new Set<string>()
     return new Set([editor.row.id, ...getDescendantIds(data, editor.row.id)])
@@ -905,7 +913,7 @@ export function MenusCRUDV2() {
   }
 
   return (
-    <section ref={hostRef} className="flex min-h-0 flex-1 flex-col gap-4">
+    <section ref={hostRef} className="flex min-h-0 flex-1 flex-col gap-2">
       <div ref={pageHeaderRef}>
         <PageHeader
           tabKey={dodoCrudV2Config.menuKey}
@@ -914,318 +922,254 @@ export function MenusCRUDV2() {
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        {dodoCrudV2Config.enableCreate && (
-          <Button type="button" onClick={() => openEditor({ mode: "create" })}>
-            <Plus className="size-4" />
-            新增
+      <div
+        className="standard-table-compact min-h-0 max-w-full flex-1"
+        style={{ width: Math.max(880, table.getTotalSize() + 2) }}
+      >
+        <div className="standard-table-toolbar">
+          {dodoCrudV2Config.enableCreate && (
+            <Button
+              type="button"
+              onClick={() => openEditor({ mode: "create" })}
+            >
+              <Plus className="size-4" />
+              新增
+            </Button>
+          )}
+          <Button variant="outline" className="h-7 text-[13px]" asChild>
+            <a href="/docs/all-icons.html" target="_blank" rel="noreferrer">
+              <ExternalLink className="size-4" />
+              圖示
+            </a>
           </Button>
-        )}
-        {dodoCrudV2Config.enableUpdate && (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={!selectedRow || saveMutation.isPending}
-            onClick={() =>
-              selectedRow && openEditor({ mode: "update", row: selectedRow })
-            }
-          >
-            <Pencil className="size-4" />
-            修改
-          </Button>
-        )}
-        {dodoCrudV2Config.enableDelete && (
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={!selectedRow || deleteMutation.isPending}
-            onClick={() => selectedRow && requestDelete(selectedRow)}
-          >
-            <Trash2 className="size-4" />
-            刪除
-          </Button>
-        )}
-        {dodoCrudV2Config.enableBatchDelete && (
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={!selectedRows.length || batchDeleteMutation.isPending}
-            onClick={() =>
-              requestBatchDelete(selectedRows.map((row) => row.original))
-            }
-          >
-            <Trash2 className="size-4" />
-            批次刪除
-          </Button>
-        )}
-        <Button variant="outline" asChild>
-          <a href="/docs/all-icons.html" target="_blank" rel="noreferrer">
-            <ExternalLink className="size-4" />
-            圖示
-          </a>
-        </Button>
-        {dodoCrudV2Config.enableGlobalSearch && (
-          <div className="relative">
-            <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              aria-label="搜尋選單"
-              value={globalFilter}
-              onChange={(event) => {
-                setGlobalFilter(event.target.value)
-                table.setPageIndex(0)
-              }}
-              placeholder="搜尋可篩選欄位…"
-              className="h-9 w-64 pl-8"
-            />
-          </div>
-        )}
-        {dodoCrudV2Config.enableFilters && (
-          <Button
-            type="button"
-            variant={columnFilters.length ? "secondary" : "outline"}
-            aria-expanded={filtersOpen}
-            onClick={() => setFiltersOpen((value) => !value)}
-          >
-            <Filter className="size-4" />
-            篩選{columnFilters.length ? ` ${columnFilters.length}` : ""}
-          </Button>
-        )}
-        <span className="ml-auto text-sm text-muted-foreground">
-          {filteredRows.length} / {data.length} 筆
-        </span>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          aria-label="重新整理"
-          disabled={listQuery.isFetching}
-          onClick={() => listQuery.refetch()}
-        >
-          <RefreshCw
-            className={cn("size-4", listQuery.isFetching && "animate-spin")}
-          />
-        </Button>
-        {(dodoCrudV2Config.enableColumnVisibility ||
-          dodoCrudV2Config.enableColumnOrder) && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                aria-label="欄位設定"
-              >
-                <Settings2 className="size-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-64">
-              <DropdownMenuLabel>欄位顯示與順序</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {columnOrder.map((columnId, index) => {
-                const column = table.getColumn(columnId)
-                if (!column) return null
-                const field =
-                  dodoCrudV2Config.fields[columnId as MenusCRUDV2FieldKey]
-                return (
-                  <div key={columnId} className="flex items-center">
-                    {dodoCrudV2Config.enableColumnVisibility ? (
-                      <DropdownMenuCheckboxItem
-                        className="min-w-0 flex-1"
-                        checked={column.getIsVisible()}
-                        onSelect={(event) => event.preventDefault()}
-                        onCheckedChange={(value) =>
-                          column.toggleVisibility(Boolean(value))
-                        }
-                      >
-                        {field.label}
-                      </DropdownMenuCheckboxItem>
-                    ) : (
-                      <span className="min-w-0 flex-1 truncate px-2 py-1.5 text-sm">
-                        {field.label}
-                      </span>
-                    )}
-                    {dodoCrudV2Config.enableColumnOrder && (
-                      <>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`向左移動${field.label}`}
-                          disabled={index === 0}
-                          onClick={() => moveColumn(columnId, -1)}
-                        >
-                          <ArrowUp className="size-3.5" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`向右移動${field.label}`}
-                          disabled={index === columnOrder.length - 1}
-                          onClick={() => moveColumn(columnId, 1)}
-                        >
-                          <ArrowDown className="size-3.5" />
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                )
-              })}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-        {dodoCrudV2Config.enableExport && (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={!filteredRows.length}
-            onClick={() =>
-              downloadCsv(
-                filteredRows.map((row) => row.original),
-                menuById,
-              )
-            }
-          >
-            <Download className="size-4" />
-            匯出
-          </Button>
-        )}
-      </div>
-
-      {dodoCrudV2Config.enableFilters && filtersOpen && (
-        <div className="grid gap-3 rounded-md border bg-muted/20 p-3 sm:grid-cols-2 xl:grid-cols-4">
-          {fieldEntries.map(([key]) => renderFilterControl(key))}
-          {columnFilters.length > 0 && (
-            <div className="flex items-end">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => {
-                  setColumnFilters([])
+          {dodoCrudV2Config.enableGlobalSearch && (
+            <div className="relative">
+              <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                aria-label="搜尋選單"
+                value={globalFilter}
+                onChange={(event) => {
+                  setGlobalFilter(event.target.value)
                   table.setPageIndex(0)
                 }}
-              >
-                清除篩選
-              </Button>
+                placeholder="搜尋可篩選欄位…"
+                className="h-7 w-56 pl-8 text-[13px]"
+              />
             </div>
           )}
-        </div>
-      )}
-
-      {listQuery.isPending && (
-        <div className="rounded-md border py-12 text-center text-muted-foreground">
-          載入選單中…
-        </div>
-      )}
-      {listQuery.isError && (
-        <div
-          role="alert"
-          className="rounded-md border border-destructive/40 py-12 text-center text-destructive"
-        >
-          選單載入失敗。
-        </div>
-      )}
-      {listQuery.isSuccess && !data.length && (
-        <div className="rounded-md border py-12 text-center text-muted-foreground">
-          目前沒有選單。
-        </div>
-      )}
-      {listQuery.isSuccess && data.length > 0 && (
-        <div
-          className="min-h-0 flex-1 overflow-auto rounded-md border"
-          data-testid="menus-crud-v2-table"
-        >
-          <Table style={{ width: table.getTotalSize() }}>
-            <TableHeader className="sticky top-0 z-20 bg-background">
-              {table.getHeaderGroups().map((group) => (
-                <TableRow key={group.id}>
-                  {group.headers.map((header) => (
-                    <TableHead
-                      key={header.id}
-                      style={{ width: header.getSize() }}
-                    >
-                      {flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody>
-              {table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() ? "selected" : undefined}
+          {dodoCrudV2Config.enableFilters && (
+            <Button
+              type="button"
+              variant={columnFilters.length ? "secondary" : "outline"}
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen((value) => !value)}
+            >
+              <Filter className="size-4" />
+              篩選{columnFilters.length ? ` ${columnFilters.length}` : ""}
+            </Button>
+          )}
+          <span className="ml-auto text-sm text-muted-foreground">
+            {filteredRows.length} / {data.length} 筆
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="w-7"
+            aria-label="重新整理"
+            disabled={listQuery.isFetching}
+            onClick={() => listQuery.refetch()}
+          >
+            <RefreshCw
+              className={cn("size-4", listQuery.isFetching && "animate-spin")}
+            />
+          </Button>
+          {(dodoCrudV2Config.enableColumnVisibility ||
+            dodoCrudV2Config.enableColumnOrder) && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="w-7"
+                  aria-label="欄位設定"
                 >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className="py-1.5"
-                      style={{
-                        width: cell.column.getSize(),
-                        maxWidth: cell.column.getSize(),
-                      }}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
+                  <Settings2 className="size-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuLabel>欄位顯示與順序</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {columnOrder.map((columnId, index) => {
+                  const column = table.getColumn(columnId)
+                  if (!column) return null
+                  const field =
+                    dodoCrudV2Config.fields[columnId as MenusCRUDV2FieldKey]
+                  return (
+                    <div key={columnId} className="flex items-center">
+                      {dodoCrudV2Config.enableColumnVisibility ? (
+                        <DropdownMenuCheckboxItem
+                          className="min-w-0 flex-1"
+                          checked={column.getIsVisible()}
+                          onSelect={(event) => event.preventDefault()}
+                          onCheckedChange={(value) =>
+                            column.toggleVisibility(Boolean(value))
+                          }
+                        >
+                          {field.label}
+                        </DropdownMenuCheckboxItem>
+                      ) : (
+                        <span className="min-w-0 flex-1 truncate px-2 py-1.5 text-sm">
+                          {field.label}
+                        </span>
                       )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                      {dodoCrudV2Config.enableColumnOrder && (
+                        <>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`向左移動${field.label}`}
+                            disabled={index === 0}
+                            onClick={() => moveColumn(columnId, -1)}
+                          >
+                            <ArrowUp className="size-3.5" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`向右移動${field.label}`}
+                            disabled={index === columnOrder.length - 1}
+                            onClick={() => moveColumn(columnId, 1)}
+                          >
+                            <ArrowDown className="size-3.5" />
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  )
+                })}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+          {dodoCrudV2Config.enableExport && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!filteredRows.length}
+              onClick={() =>
+                downloadCsv(
+                  filteredRows.map((row) => row.original),
+                  menuById,
+                )
+              }
+            >
+              <Download className="size-4" />
+              匯出
+            </Button>
+          )}
         </div>
-      )}
 
-      {dodoCrudV2Config.enablePagination &&
-        listQuery.isSuccess &&
-        data.length > 0 && (
-          <div className="flex items-center justify-between gap-3 text-sm">
-            <span className="text-muted-foreground">
-              第 {pagination.pageIndex + 1} /{" "}
-              {Math.max(table.getPageCount(), 1)} 頁
-            </span>
-            <div className="flex items-center gap-2">
-              <label htmlFor="menus-crud-v2-page-size">每頁</label>
-              <select
-                id="menus-crud-v2-page-size"
-                className="h-8 rounded-md border bg-background px-2"
-                value={pagination.pageSize}
-                onChange={(event) =>
-                  table.setPageSize(Number(event.target.value))
-                }
-              >
-                {PAGE_SIZE_OPTIONS.map((size) => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
-                ))}
-              </select>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={!table.getCanPreviousPage()}
-                onClick={() => table.previousPage()}
-              >
-                上一頁
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={!table.getCanNextPage()}
-                onClick={() => table.nextPage()}
-              >
-                下一頁
-              </Button>
-            </div>
+        {dodoCrudV2Config.enableFilters && filtersOpen && (
+          <div className="grid gap-3 rounded-md border bg-muted/20 p-3 sm:grid-cols-2 xl:grid-cols-4">
+            {fieldEntries.map(([key]) => renderFilterControl(key))}
+            {columnFilters.length > 0 && (
+              <div className="flex items-end">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setColumnFilters([])
+                    table.setPageIndex(0)
+                  }}
+                >
+                  清除篩選
+                </Button>
+              </div>
+            )}
           </div>
         )}
+
+        {listQuery.isPending && (
+          <div className="rounded-md border py-12 text-center text-muted-foreground">
+            載入選單中…
+          </div>
+        )}
+        {listQuery.isError && (
+          <div
+            role="alert"
+            className="rounded-md border border-destructive/40 py-12 text-center text-destructive"
+          >
+            選單載入失敗。
+          </div>
+        )}
+        {listQuery.isSuccess && !data.length && (
+          <div className="rounded-md border py-12 text-center text-muted-foreground">
+            目前沒有選單。
+          </div>
+        )}
+        {listQuery.isSuccess && data.length > 0 && (
+          <div
+            className="flex min-h-0 flex-col [&>[data-slot=table-container]]:overflow-auto"
+            data-testid="menus-crud-v2-table"
+          >
+            <Table
+              className="[&_[data-column=actions]]:sticky [&_[data-column=actions]]:right-0 [&_[data-column=actions]]:bg-background"
+              style={{ minWidth: table.getTotalSize() }}
+            >
+              <TableHeader className="sticky top-0 z-20 bg-background">
+                {table.getHeaderGroups().map((group) => (
+                  <TableRow key={group.id}>
+                    {group.headers.map((header) => (
+                      <TableHead
+                        key={header.id}
+                        data-column={header.column.id}
+                        style={{ width: header.getSize() }}
+                      >
+                        {flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableHeader>
+              <TableBody>
+                {table.getRowModel().rows.map((row) => (
+                  <TableRow key={row.id}>
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell
+                        key={cell.id}
+                        data-column={cell.column.id}
+                        style={{ width: cell.column.getSize() }}
+                      >
+                        <div className="standard-table-value">
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </div>
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+
+        {dodoCrudV2Config.enablePagination &&
+          listQuery.isSuccess &&
+          data.length > 0 && (
+            <StandardTablePagination
+              table={table}
+              total={filteredRows.length}
+            />
+          )}
+      </div>
 
       {editor && (
         <div

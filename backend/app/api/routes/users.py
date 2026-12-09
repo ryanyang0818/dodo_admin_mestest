@@ -1,7 +1,9 @@
 import uuid
+from secrets import compare_digest
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import bindparam, text
 from sqlmodel import col, delete, func, select
 
 from app import crud
@@ -11,7 +13,7 @@ from app.api.deps import (
     get_current_active_superuser,
 )
 from app.core.config import settings
-from app.core.security import get_password_hash, verify_password
+from app.core.security import get_password_hash
 from app.models import (
     Item,
     Message,
@@ -19,6 +21,9 @@ from app.models import (
     User,
     UserCreate,
     UserPublic,
+    UserListPublic,
+    UserRole,
+    Role,
     UserRegister,
     UsersPublic,
     UserUpdate,
@@ -48,7 +53,44 @@ def read_users(session: SessionDep, skip: int = 0, limit: int = 100) -> Any:
     )
     users = session.exec(statement).all()
 
-    users_public = [UserPublic.model_validate(user) for user in users]
+    # 一次批次讀取這一頁的角色，避免每名使用者額外呼叫 API。
+    roles_by_user: dict[uuid.UUID, list[str]] = {}
+    menus_by_user: dict[uuid.UUID, list[dict[str, Any]]] = {}
+    if users:
+        role_rows = session.exec(
+            select(UserRole.user_id, Role.code, Role.name, Role.is_active)
+            .join(Role, Role.id == UserRole.role_id)
+            .where(col(UserRole.user_id).in_([user.id for user in users]))
+            .order_by(Role.sort_order, Role.code)
+        ).all()
+        for user_id, code, name, active in role_rows:
+            roles_by_user.setdefault(user_id, []).append(
+                f"{name} ({code})" + ("（停用）" if not active else "")
+            )
+        # 與側邊選單使用同一個最終權限 View；含 allow、排除 deny，跨角色去重。
+        menu_rows = session.execute(
+            text("""SELECT v.user_id, v.menu_key, v.menu_label,
+                CASE WHEN o.effect = 'allow' THEN 1 ELSE 0 END AS override_allow
+                FROM dbo.view_user_visible_menu v
+                LEFT JOIN dbo.user_menu_override o
+                  ON o.user_id = v.user_id AND o.menu_id = v.menu_id
+                WHERE v.user_id IN :user_ids
+                ORDER BY v.root_sort_order, v.menu_sort_order, v.menu_key""")
+            .bindparams(bindparam("user_ids", expanding=True)),
+            {"user_ids": [str(user.id) for user in users]},
+        ).mappings()
+        for menu in menu_rows:
+            menus_by_user.setdefault(uuid.UUID(str(menu["user_id"])), []).append({
+                "key": menu["menu_key"], "label": menu["menu_label"],
+                "override_allow": bool(menu["override_allow"]),
+            })
+    users_public = [
+        UserListPublic.model_validate(user, update={
+            "roles": roles_by_user.get(user.id, []),
+            "menus": menus_by_user.get(user.id, []),
+        })
+        for user in users
+    ]
     return UsersPublic(data=users_public, count=count)
 
 
@@ -109,8 +151,9 @@ def update_password_me(
     """
     Update own password.
     """
-    verified, _ = verify_password(body.current_password, current_user.hashed_password)
-    if not verified:
+    if not current_user.password or not compare_digest(
+        body.current_password.encode("utf-8"), current_user.password.encode("utf-8")
+    ):
         raise HTTPException(status_code=400, detail="Incorrect password")
     if body.current_password == body.new_password:
         raise HTTPException(
@@ -118,6 +161,7 @@ def update_password_me(
         )
     hashed_password = get_password_hash(body.new_password)
     current_user.hashed_password = hashed_password
+    current_user.password = body.new_password
     current_user.updated_at = get_datetime_utc()
     session.add(current_user)
     session.commit()

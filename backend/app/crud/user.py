@@ -1,15 +1,20 @@
+from secrets import compare_digest
 from typing import Any
 
 from sqlmodel import Session, select
 
-from app.core.security import get_password_hash, verify_password
+from app.core.security import get_password_hash
 from app.models import User, UserCreate, UserUpdate, get_datetime_utc
 
 
 # 建立使用者，將明文密碼雜湊後存入
 def create_user(*, session: Session, user_create: UserCreate) -> User:
     db_obj = User.model_validate(
-        user_create, update={"hashed_password": get_password_hash(user_create.password)}
+        user_create,
+        update={
+            "hashed_password": get_password_hash(user_create.password),
+            "account_no": user_create.email,
+        },
     )
     session.add(db_obj)
     session.commit()
@@ -44,19 +49,22 @@ def get_user_by_email(*, session: Session, email: str) -> User | None:
 DUMMY_HASH = "$argon2id$v=19$m=65536,t=3,p=4$MjQyZWE1MzBjYjJlZTI0Yw$YTU4NGM5ZTZmYjE2NzZlZjY0ZWY3ZGRkY2U2OWFjNjk"
 
 
-# 驗證帳密；查無使用者時仍執行雜湊比對以防 timing attack
-def authenticate(*, session: Session, email: str, password: str) -> User | None:
-    db_user = get_user_by_email(session=session, email=email)
-    if not db_user:
-        # Prevent timing attacks by running password verification even when user doesn't exist
-        # This ensures the response time is similar whether or not the email exists
-        verify_password(password, DUMMY_HASH)
+# 只以 account_no 查找，重複帳號拒絕登入，不回退到 email 或雜湊密碼。
+def authenticate(*, session: Session, account_no: str, password: str) -> User | None:
+    if not account_no or not password or len(account_no) > 255 or len(password) > 255:
         return None
-    verified, updated_password_hash = verify_password(password, db_user.hashed_password)
-    if not verified:
+    matches = session.exec(
+        select(User).where(User.account_no == account_no).limit(2)
+    ).all()
+    if len(matches) != 1:
         return None
-    if updated_password_hash:
-        db_user.hashed_password = updated_password_hash
+    db_user = matches[0]
+    if not db_user.password or not compare_digest(
+        password.encode("utf-8"), db_user.password.encode("utf-8")
+    ):
+        return None
+    if not db_user.is_active:
+        return db_user
     db_user.last_login_at = get_datetime_utc()
     db_user.updated_at = get_datetime_utc()
     session.add(db_user)

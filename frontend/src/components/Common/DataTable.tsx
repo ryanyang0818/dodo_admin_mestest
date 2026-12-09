@@ -13,6 +13,8 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import "./standard-table.css"
+import { StandardTablePagination } from "./StandardTablePagination"
 import {
   Select,
   SelectContent,
@@ -32,28 +34,37 @@ import {
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
+  density?: "default" | "compact"
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
+  density = "default",
 }: DataTableProps<TData, TValue>) {
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+    initialState: {
+      pagination: { pageIndex: 0, pageSize: density === "compact" ? 50 : 10 },
+    },
   })
 
   return (
-    <div className="flex flex-col gap-4">
+    <div
+      className={
+        density === "compact" ? "standard-table-compact" : "flex flex-col gap-4"
+      }
+    >
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id} className="hover:bg-transparent">
               {headerGroup.headers.map((header) => {
                 return (
-                  <TableHead key={header.id}>
+                  <TableHead key={header.id} data-column={header.column.id}>
                     {header.isPlaceholder
                       ? null
                       : flexRender(
@@ -71,8 +82,21 @@ export function DataTable<TData, TValue>({
             table.getRowModel().rows.map((row) => (
               <TableRow key={row.id}>
                 {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  <TableCell key={cell.id} data-column={cell.column.id}>
+                    <div
+                      className="standard-table-value"
+                      title={
+                        density === "compact" &&
+                        typeof cell.getValue() === "string"
+                          ? String(cell.getValue())
+                          : undefined
+                      }
+                    >
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
+                    </div>
                   </TableCell>
                 ))}
               </TableRow>
@@ -90,8 +114,11 @@ export function DataTable<TData, TValue>({
         </TableBody>
       </Table>
 
-      {table.getPageCount() > 1 && (
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 border-t bg-muted/20">
+      {density === "compact" && (
+        <StandardTablePagination table={table} total={data.length} />
+      )}
+      {density !== "compact" && table.getPageCount() > 1 && (
+        <div className="standard-table-pagination flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 border-t bg-muted/20">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <div className="text-sm text-muted-foreground">
               Showing{" "}

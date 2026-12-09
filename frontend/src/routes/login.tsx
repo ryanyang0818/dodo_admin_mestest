@@ -27,18 +27,18 @@ import { PasswordInput } from "@/components/ui/password-input"
 import useAuth, { isLoggedIn } from "@/hooks/useAuth"
 
 const formSchema = z.object({
-  username: z.email({ message: "Invalid email address" }),
+  username: z.string().min(1, { message: "請輸入帳號" }).max(255),
   password: z
     .string()
-    .min(1, { message: "Password is required" })
-    .min(8, { message: "Password must be at least 8 characters" }),
+    .min(1, { message: "請輸入密碼" })
+    .max(255),
 }) satisfies z.ZodType<AccessToken>
 
 type FormData = z.infer<typeof formSchema>
 
 const GUEST_ACCOUNT: FormData = {
-  username: "viewer@example.com",
-  password: "changethis",
+  username: "viewer",
+  password: "viewer",
 }
 const GUEST_LOGIN_DELAY_MS = 2000
 const LOGIN_PANEL_STORAGE_KEY = "login-panel-collapsed"
@@ -175,12 +175,13 @@ function Login() {
               name="username"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>帳號</FormLabel>
                   <FormControl>
                     <Input
-                      data-testid="email-input"
-                      placeholder="user@example.com"
-                      type="email"
+                      data-testid="account-input"
+                      placeholder="請輸入帳號"
+                      type="text"
+                      autoComplete="username"
                       {...field}
                     />
                   </FormControl>

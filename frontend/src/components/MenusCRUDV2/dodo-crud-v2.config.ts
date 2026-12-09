@@ -3,9 +3,8 @@ export const dodoCrudV2Config = {
   reportTitle: "選單管理", // 已接線：PageHeader fallback 標題
   reportDescription: "查詢與維護 Sidebar 選單結構、顯示狀態與存取策略。", // 已接線：PageHeader 功能說明
   enableCreate: true, // 已接線：控制新增按鈕與 Editor Panel
-  enableUpdate: true, // 已接線：控制選取欄、修改按鈕、列操作與 Editor Panel
-  enableDelete: true, // 已接線：控制刪除按鈕、列操作與確認流程
-  enableBatchDelete: false, // 已接線：關閉時不顯示批次刪除操作
+  enableUpdate: true, // 已接線：控制列操作的修改與 Editor Panel
+  enableDelete: true, // 已接線：控制列操作的刪除與確認流程
   enableExport: true, // 已接線：控制 CSV 匯出篩選結果
   enableGlobalSearch: true, // 已接線：控制全域搜尋，只搜尋 filterable 欄位
   enableFilters: true, // 已接線：控制欄位篩選模型與篩選面板
@@ -16,7 +15,7 @@ export const dodoCrudV2Config = {
   enableColumnPinning: false, // 固定關閉：本頁未定義固定欄 UI，不建立假接線
   enableRowExpansion: false, // 固定關閉：Menu 列沒有額外展開內容
   enableGrouping: false, // 固定關閉：階層關係以父選單欄位呈現，不建立群組模型
-  // 表格固定使用緊密模式；不提供 density 設定、狀態、按鈕或保存值。
+  // 表格固定使用緊密模式（standard-table.css）；不提供 density 設定、狀態、按鈕或保存值。
   // 所有欄位的 visible、sortable、filterable、exportable、format、create、update、required、editable、inputType 與 placeholder 都已接線。
   fields: {
     id: {
@@ -47,7 +46,7 @@ export const dodoCrudV2Config = {
       exportable: true,
       format: "text",
       emptyText: "—",
-      width: 200,
+      width: 160,
       pinned: null,
       create: true,
       update: true,
@@ -66,7 +65,7 @@ export const dodoCrudV2Config = {
       exportable: true,
       format: "text",
       emptyText: "—",
-      width: 240,
+      width: 190,
       pinned: null,
       create: true,
       update: true,
@@ -85,7 +84,7 @@ export const dodoCrudV2Config = {
       exportable: true,
       format: "text",
       emptyText: "Root",
-      width: 220,
+      width: 180,
       pinned: null,
       create: true,
       update: true,
@@ -104,7 +103,7 @@ export const dodoCrudV2Config = {
       exportable: true,
       format: "text",
       emptyText: "—",
-      width: 240,
+      width: 190,
       pinned: null,
       create: true,
       update: true,
@@ -123,7 +122,7 @@ export const dodoCrudV2Config = {
       exportable: true,
       format: "number",
       emptyText: "0",
-      width: 100,
+      width: 80,
       pinned: null,
       create: true,
       update: true,
@@ -142,7 +141,7 @@ export const dodoCrudV2Config = {
       exportable: true,
       format: "text",
       emptyText: "—",
-      width: 160,
+      width: 120,
       pinned: null,
       create: true,
       update: true,
@@ -161,7 +160,7 @@ export const dodoCrudV2Config = {
       exportable: true,
       format: "boolean",
       emptyText: "—",
-      width: 100,
+      width: 80,
       pinned: null,
       create: true,
       update: true,
@@ -183,7 +182,7 @@ export const dodoCrudV2Config = {
       exportable: true,
       format: "boolean",
       emptyText: "—",
-      width: 100,
+      width: 80,
       pinned: null,
       create: true,
       update: true,
@@ -205,7 +204,7 @@ export const dodoCrudV2Config = {
       exportable: true,
       format: "text",
       emptyText: "—",
-      width: 140,
+      width: 110,
       pinned: null,
       create: true,
       update: true,
@@ -227,7 +226,7 @@ export const dodoCrudV2Config = {
       exportable: true,
       format: "datetime",
       emptyText: "—",
-      width: 180,
+      width: 150,
       pinned: null,
       create: false,
       update: false,
