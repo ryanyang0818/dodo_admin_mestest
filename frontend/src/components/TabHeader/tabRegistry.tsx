@@ -1,4 +1,5 @@
 import type { ComponentType } from "react"
+import { QaEdcParameter } from "@/components/QaEdcParameter/QaEdcParameter"
 import { AdminView } from "@/components/Admin/AdminView"
 import { BulletinManager } from "@/components/Bulletins/BulletinManager"
 import { DashboardView } from "@/components/Dashboard/DashboardView"
@@ -30,6 +31,7 @@ type TabDefinition = {
 
 // 頁籤種類對照表：Menu API key → 前端內容元件。
 export const tabRegistry: Record<TabKey, TabDefinition> = {
+  "qa.edc_parameter": { component: QaEdcParameter },
   "erp.item-readonly": { component: ErpItemReadonly },
   dashboard: {
     component: DashboardView,

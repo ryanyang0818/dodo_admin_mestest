@@ -690,6 +690,66 @@ export type PrivateUserCreate = {
     is_verified?: boolean;
 };
 
+export type QaEdcParameterDetail = {
+    edc_para_sid: string;
+    para_no: string;
+    parameter: string;
+    datatype: string;
+    unit?: (string | null);
+    usl?: (string | null);
+    ucl?: (string | null);
+    tl?: (string | null);
+    lcl?: (string | null);
+    lsl?: (string | null);
+    enable_flag: string;
+    must_input?: (string | null);
+    db_table?: (string | null);
+    db_column_name?: (string | null);
+    description?: (string | null);
+};
+
+export type QaEdcParameterListRow = {
+    edc_para_sid: string;
+    para_no: string;
+    parameter: string;
+    datatype: string;
+    unit?: (string | null);
+    usl?: (string | null);
+    ucl?: (string | null);
+    tl?: (string | null);
+    lcl?: (string | null);
+    lsl?: (string | null);
+    enable_flag: string;
+    must_input?: (string | null);
+    reference_count: number;
+};
+
+export type QaEdcParameterReference = {
+    edc_ver_para_sid: string;
+    edc_no: string;
+    edc_name: string;
+    version: number;
+    is_default: boolean;
+    version_state: string;
+    item_seq?: (number | null);
+    datatype: string;
+    tl?: (string | null);
+    usl?: (string | null);
+    ucl?: (string | null);
+    lcl?: (string | null);
+    lsl?: (string | null);
+};
+
+export type QaEdcParameterReferenceResponse = {
+    data: Array<QaEdcParameterReference>;
+    count: number;
+};
+
+export type QaEdcParameterResponse = {
+    data: Array<QaEdcParameterListRow>;
+    count: number;
+};
+
 export type RoleMenuItem = {
     key: string;
     label: string;
@@ -779,6 +839,19 @@ export type TodoUpdate = {
 export type Token = {
     access_token: string;
     token_type?: string;
+};
+
+export type TrackingCreate = {
+    name: string;
+    note?: (string | null);
+    work_orders: Array<(string)>;
+};
+
+export type TrackingSaved = {
+    id: string;
+    name: string;
+    count: number;
+    created_at: string;
 };
 
 export type TtColumnRow = {
@@ -1302,6 +1375,29 @@ export type PageMesWorkReportReadMesWorkReportData = {
 
 export type PageMesWorkReportReadMesWorkReportResponse = (MesWorkReportResponse);
 
+export type PageQaEdcParameterReadQaEdcParametersData = {
+    datatypes?: Array<('S' | 'N' | 'B')>;
+    enableFlag?: 'T' | 'F' | 'all';
+    noDatatypes?: boolean;
+    parameter?: string;
+    paraNo?: string;
+};
+
+export type PageQaEdcParameterReadQaEdcParametersResponse = (QaEdcParameterResponse);
+
+export type PageQaEdcParameterReadQaEdcParameterDetailData = {
+    parameterId: string;
+};
+
+export type PageQaEdcParameterReadQaEdcParameterDetailResponse = (QaEdcParameterDetail);
+
+export type PageQaEdcParameterReadQaEdcParameterReferencesData = {
+    includeHistory?: boolean;
+    parameterId: string;
+};
+
+export type PageQaEdcParameterReadQaEdcParameterReferencesResponse = (QaEdcParameterReferenceResponse);
+
 export type PageSystemMenusReadMenusData = {
     limit?: number;
     skip?: number;
@@ -1459,3 +1555,9 @@ export type UtilsTestEmailData = {
 export type UtilsTestEmailResponse = (Message);
 
 export type UtilsHealthCheckResponse = (boolean);
+
+export type WoTrackingSaveTrackingListData = {
+    requestBody: TrackingCreate;
+};
+
+export type WoTrackingSaveTrackingListResponse = (TrackingSaved);

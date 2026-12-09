@@ -263,10 +263,10 @@ export function TreeMenu({
     return filterSortedMenuTree(sorted, normalizedSearch)
   }, [data, normalizedSearch])
   const workspaceNodes = filtered.filter(
-    (node) => getMenuChildren(node).length === 0,
+    (node) => Boolean(node.path) && getMenuChildren(node).length === 0,
   )
   const moduleNodes = filtered.filter(
-    (node) => getMenuChildren(node).length > 0,
+    (node) => !node.path || getMenuChildren(node).length > 0,
   )
   const expandableModuleNodeIds = useMemo(
     () => collectExpandableNodeIds(moduleNodes),

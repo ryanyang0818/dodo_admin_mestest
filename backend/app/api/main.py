@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.routes import (
+    qa_edc_parameter,
     erp_item_readonly,
     bulletins,
     database_mes_dictionary,
@@ -8,6 +9,7 @@ from app.api.routes import (
     erp_menu_readonly,
     erp_slip_readonly,
     erp_wo_readonly,
+    wo_tracking,
     hello,
     items,
     login,
@@ -29,6 +31,8 @@ from app.api.routes import (
 from app.core.config import settings
 
 api_router = APIRouter()
+api_router.include_router(qa_edc_parameter.router)
+api_router.include_router(wo_tracking.router)
 api_router.include_router(erp_item_readonly.router)
 api_router.include_router(login.router)
 api_router.include_router(bulletins.public_router)

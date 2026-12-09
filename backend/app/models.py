@@ -13,6 +13,22 @@ def get_datetime_utc() -> datetime:
     return datetime.now(timezone.utc)
 
 
+class WoTrackingList(SQLModel, table=True):
+    __tablename__ = "wo_tracking_list"
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    name: str = Field(sa_column=Column(UnicodeText, nullable=False))
+    note: str | None = Field(default=None, sa_column=Column(UnicodeText, nullable=True))
+    owner_id: uuid.UUID = Field(foreign_key="user.id", index=True)
+    created_at: datetime = Field(default_factory=get_datetime_utc, sa_column=Column(DateTime(timezone=True), nullable=False))
+
+
+class WoTrackingItem(SQLModel, table=True):
+    __tablename__ = "wo_tracking_item"
+    list_id: uuid.UUID = Field(foreign_key="wo_tracking_list.id", primary_key=True)
+    wo: str = Field(primary_key=True, max_length=50)
+    added_at: datetime = Field(default_factory=get_datetime_utc, sa_column=Column(DateTime(timezone=True), nullable=False))
+
+
 # Shared properties
 class UserBase(SQLModel):
     email: EmailStr = Field(unique=True, index=True, max_length=255)

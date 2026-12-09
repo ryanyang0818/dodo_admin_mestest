@@ -66,6 +66,7 @@ import {
 } from "./dodo-report.config"
 import { ErpWoDetailDialog } from "./ErpWoDetailDialog"
 import { woError, woText } from "./format"
+import { SaveTrackingDialog } from "./SaveTrackingDialog"
 import "@/components/ErpItemReadonly/ErpItemReadonly.css"
 
 type PageSize = 0 | 25 | 50 | 100
@@ -227,6 +228,10 @@ export function ErpWoReadonly() {
   const toast = useCustomToast()
   const formId = useId()
   const [searchExpanded, setSearchExpanded] = useState(true)
+  const [selectedOrders, setSelectedOrders] = useState<Set<string>>(new Set())
+  const [savingOrders, setSavingOrders] = useState<string[] | null>(null)
+  const [selectingAll, setSelectingAll] = useState(false)
+  const selectionVersion = useRef(0)
   const [exporting, setExporting] = useState(false)
   const exportInProgress = useRef(false)
   const [draft, setDraft] = useState(defaultFilters)
@@ -417,6 +422,8 @@ export function ErpWoReadonly() {
   function submit(event: FormEvent) {
     event.preventDefault()
     if (error) return
+    selectionVersion.current += 1
+    setSelectedOrders(new Set())
     setPage(1)
     if (page === 1 && JSON.stringify(draft) === JSON.stringify(submitted))
       void query.refetch()
@@ -425,6 +432,8 @@ export function ErpWoReadonly() {
 
   // 清除後恢復當月、工單升序與第一頁。
   function clear() {
+    selectionVersion.current += 1
+    setSelectedOrders(new Set())
     const defaults = defaultFilters()
     setPageSize(50)
     setDraft(defaults)
@@ -452,6 +461,23 @@ export function ErpWoReadonly() {
       toast.showSuccessToast("已複製 SQL")
     } catch {
       toast.showErrorToast("無法存取剪貼簿，請在下方選取 SQL 手動複製。")
+    }
+  }
+
+  async function selectAllMatching() {
+    const version = ++selectionVersion.current
+    setSelectingAll(true)
+    try {
+      const result = await Api.readErpWo(params(submitted, sorting, 1, 0))
+      if (version !== selectionVersion.current) return
+      if (result.data.length !== result.total)
+        throw new Error("Incomplete result")
+      setSelectedOrders(new Set(result.data.map((row) => row.wo)))
+    } catch {
+      if (version === selectionVersion.current)
+        toast.showErrorToast("全選失敗，請稍後重試。")
+    } finally {
+      setSelectingAll(false)
     }
   }
 
@@ -761,6 +787,44 @@ export function ErpWoReadonly() {
           )}
         </form>
       </div>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span>已選 {selectedOrders.size} 張工單</span>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={selectingAll || query.isFetching || query.isError || !total}
+          onClick={() => void selectAllMatching()}
+        >
+          {selectingAll ? "選取中…" : "選取全部符合條件"}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={!selectedOrders.size && !selectingAll}
+          onClick={() => {
+            selectionVersion.current += 1
+            setSelectedOrders(new Set())
+          }}
+        >
+          清除選取
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          disabled={!selectedOrders.size || selectingAll}
+          onClick={() => setSavingOrders([...selectedOrders])}
+        >
+          保存為追蹤清單
+        </Button>
+      </div>
+      {savingOrders !== null && (
+        <SaveTrackingDialog
+          workOrders={savingOrders}
+          onClose={() => setSavingOrders(null)}
+        />
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span>雙擊工單編號查看明細。</span>
         <div className="ml-auto flex items-center gap-2">
@@ -881,10 +945,49 @@ export function ErpWoReadonly() {
           <table
             aria-label="工單查詢結果"
             className="border-collapse select-none text-[12px] leading-[16px] text-[#1f2937]"
-            style={{ width: table.getTotalSize(), tableLayout: "fixed" }}
+            style={{ width: table.getTotalSize() + 36, tableLayout: "fixed" }}
           >
             <thead className="sticky top-0 z-10 bg-[#eeeeee]">
               <tr>
+                <th
+                  style={{ width: 36 }}
+                  className="border-b border-r text-center"
+                >
+                  <input
+                    type="checkbox"
+                    aria-label="全選當頁工單"
+                    disabled={query.isPlaceholderData || selectingAll}
+                    checked={
+                      Boolean(query.data?.data.length) &&
+                      query.data!.data.every((row) =>
+                        selectedOrders.has(row.wo),
+                      )
+                    }
+                    ref={(node) => {
+                      if (node)
+                        node.indeterminate =
+                          Boolean(
+                            query.data?.data.some((row) =>
+                              selectedOrders.has(row.wo),
+                            ),
+                          ) &&
+                          !query.data?.data.every((row) =>
+                            selectedOrders.has(row.wo),
+                          )
+                    }}
+                    onChange={(event) => {
+                      const checked = event.target.checked
+                      setSelectedOrders((current) => {
+                        const next = new Set(current)
+                        for (const row of query.data?.data ?? []) {
+                          if (checked) next.add(row.wo)
+                          else next.delete(row.wo)
+                        }
+                        return next
+                      })
+                    }}
+                  />
+                </th>
                 {table.getHeaderGroups()[0].headers.map((header) => (
                   <th
                     key={header.id}
@@ -954,6 +1057,24 @@ export function ErpWoReadonly() {
                   onClick={(event) => selectRow(event.currentTarget)}
                   onFocus={(event) => selectRow(event.currentTarget)}
                 >
+                  <td className="border-r text-center">
+                    <input
+                      type="checkbox"
+                      aria-label={`選取工單 ${row.id}`}
+                      disabled={query.isPlaceholderData || selectingAll}
+                      checked={selectedOrders.has(row.id)}
+                      onClick={(event) => event.stopPropagation()}
+                      onChange={(event) => {
+                        const checked = event.target.checked
+                        setSelectedOrders((current) => {
+                          const next = new Set(current)
+                          if (checked) next.add(row.id)
+                          else next.delete(row.id)
+                          return next
+                        })
+                      }}
+                    />
+                  </td>
                   {row.getVisibleCells().map((cell) => (
                     <td
                       key={cell.id}

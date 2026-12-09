@@ -17,7 +17,7 @@ export const dodoReportConfig = {
       exportable: true,
       format: "text",
       emptyText: "—",
-      width: 180,
+      width: 160,
     },
     plan_start_date: {
       label: "預計起始生產日期",
@@ -26,7 +26,7 @@ export const dodoReportConfig = {
       exportable: true,
       format: "date",
       emptyText: "—",
-      width: 150,
+      width: 134,
     },
     part_no: {
       label: "料件編號",

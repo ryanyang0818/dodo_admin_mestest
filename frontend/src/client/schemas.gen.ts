@@ -4724,6 +4724,405 @@ export const PrivateUserCreateSchema = {
     title: 'PrivateUserCreate'
 } as const;
 
+export const QaEdcParameterDetailSchema = {
+    properties: {
+        edc_para_sid: {
+            type: 'string',
+            title: 'Edc Para Sid'
+        },
+        para_no: {
+            type: 'string',
+            title: 'Para No'
+        },
+        parameter: {
+            type: 'string',
+            title: 'Parameter'
+        },
+        datatype: {
+            type: 'string',
+            title: 'Datatype'
+        },
+        unit: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Unit'
+        },
+        usl: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Usl'
+        },
+        ucl: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Ucl'
+        },
+        tl: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Tl'
+        },
+        lcl: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Lcl'
+        },
+        lsl: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Lsl'
+        },
+        enable_flag: {
+            type: 'string',
+            title: 'Enable Flag'
+        },
+        must_input: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Must Input'
+        },
+        db_table: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Db Table'
+        },
+        db_column_name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Db Column Name'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description'
+        }
+    },
+    type: 'object',
+    required: ['edc_para_sid', 'para_no', 'parameter', 'datatype', 'enable_flag'],
+    title: 'QaEdcParameterDetail'
+} as const;
+
+export const QaEdcParameterListRowSchema = {
+    properties: {
+        edc_para_sid: {
+            type: 'string',
+            title: 'Edc Para Sid'
+        },
+        para_no: {
+            type: 'string',
+            title: 'Para No'
+        },
+        parameter: {
+            type: 'string',
+            title: 'Parameter'
+        },
+        datatype: {
+            type: 'string',
+            title: 'Datatype'
+        },
+        unit: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Unit'
+        },
+        usl: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Usl'
+        },
+        ucl: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Ucl'
+        },
+        tl: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Tl'
+        },
+        lcl: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Lcl'
+        },
+        lsl: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Lsl'
+        },
+        enable_flag: {
+            type: 'string',
+            title: 'Enable Flag'
+        },
+        must_input: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Must Input'
+        },
+        reference_count: {
+            type: 'integer',
+            title: 'Reference Count'
+        }
+    },
+    type: 'object',
+    required: ['edc_para_sid', 'para_no', 'parameter', 'datatype', 'enable_flag', 'reference_count'],
+    title: 'QaEdcParameterListRow'
+} as const;
+
+export const QaEdcParameterReferenceSchema = {
+    properties: {
+        edc_ver_para_sid: {
+            type: 'string',
+            title: 'Edc Ver Para Sid'
+        },
+        edc_no: {
+            type: 'string',
+            title: 'Edc No'
+        },
+        edc_name: {
+            type: 'string',
+            title: 'Edc Name'
+        },
+        version: {
+            type: 'integer',
+            title: 'Version'
+        },
+        is_default: {
+            type: 'boolean',
+            title: 'Is Default'
+        },
+        version_state: {
+            type: 'string',
+            title: 'Version State'
+        },
+        item_seq: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Item Seq'
+        },
+        datatype: {
+            type: 'string',
+            title: 'Datatype'
+        },
+        tl: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Tl'
+        },
+        usl: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Usl'
+        },
+        ucl: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Ucl'
+        },
+        lcl: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Lcl'
+        },
+        lsl: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Lsl'
+        }
+    },
+    type: 'object',
+    required: ['edc_ver_para_sid', 'edc_no', 'edc_name', 'version', 'is_default', 'version_state', 'datatype'],
+    title: 'QaEdcParameterReference'
+} as const;
+
+export const QaEdcParameterReferenceResponseSchema = {
+    properties: {
+        data: {
+            items: {
+                '$ref': '#/components/schemas/QaEdcParameterReference'
+            },
+            type: 'array',
+            title: 'Data'
+        },
+        count: {
+            type: 'integer',
+            title: 'Count'
+        }
+    },
+    type: 'object',
+    required: ['data', 'count'],
+    title: 'QaEdcParameterReferenceResponse'
+} as const;
+
+export const QaEdcParameterResponseSchema = {
+    properties: {
+        data: {
+            items: {
+                '$ref': '#/components/schemas/QaEdcParameterListRow'
+            },
+            type: 'array',
+            title: 'Data'
+        },
+        count: {
+            type: 'integer',
+            title: 'Count'
+        }
+    },
+    type: 'object',
+    required: ['data', 'count'],
+    title: 'QaEdcParameterResponse'
+} as const;
+
 export const RoleMenuItemSchema = {
     properties: {
         key: {
@@ -5188,6 +5587,68 @@ export const TokenSchema = {
     type: 'object',
     required: ['access_token'],
     title: 'Token'
+} as const;
+
+export const TrackingCreateSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            maxLength: 100,
+            minLength: 1,
+            title: 'Name'
+        },
+        note: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 1000
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Note'
+        },
+        work_orders: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            maxItems: 10000,
+            minItems: 1,
+            title: 'Work Orders'
+        }
+    },
+    additionalProperties: false,
+    type: 'object',
+    required: ['name', 'work_orders'],
+    title: 'TrackingCreate'
+} as const;
+
+export const TrackingSavedSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        name: {
+            type: 'string',
+            title: 'Name'
+        },
+        count: {
+            type: 'integer',
+            title: 'Count'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        }
+    },
+    type: 'object',
+    required: ['id', 'name', 'count', 'created_at'],
+    title: 'TrackingSaved'
 } as const;
 
 export const TtColumnRowSchema = {
