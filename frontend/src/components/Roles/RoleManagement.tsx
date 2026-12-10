@@ -119,7 +119,7 @@ export function RoleManagement() {
       <PageHeader
         tabKey="system.roles"
         title="角色管理"
-        description="查看角色與已授權功能，指派角色成員"
+        description="查看角色，指派成員與可見選單"
       />
       <div className="flex w-[880px] max-w-full flex-col gap-2">
         <div className="standard-table-toolbar">

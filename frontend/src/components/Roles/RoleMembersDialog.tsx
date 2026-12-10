@@ -36,6 +36,8 @@ export function RoleMembersDialog({ role, onClose }: RoleMembersDialogProps) {
     queryFn: () => PageSystemRolesService.readRoleMembers({ roleId: role.id }),
     // 每次開啟都重讀，避免依舊資料勾選。
     gcTime: 0,
+    // 失敗時立刻顯示錯誤，不要停在「正在讀取」重試好幾秒。
+    retry: false,
   })
 
   const users = query.data ?? []

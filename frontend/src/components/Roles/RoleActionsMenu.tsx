@@ -1,4 +1,4 @@
-import { EllipsisVertical, Users } from "lucide-react"
+import { EllipsisVertical, ListTree, Users } from "lucide-react"
 import { useState } from "react"
 
 import type { RoleReportRow } from "@/client"
@@ -10,9 +10,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { RoleMembersDialog } from "./RoleMembersDialog"
+import { RoleMenusDialog } from "./RoleMenusDialog"
 
 export function RoleActionsMenu({ role }: { role: RoleReportRow }) {
   const [membersOpen, setMembersOpen] = useState(false)
+  const [menusOpen, setMenusOpen] = useState(false)
   return (
     <>
       <DropdownMenu modal={false}>
@@ -30,10 +32,17 @@ export function RoleActionsMenu({ role }: { role: RoleReportRow }) {
             <Users />
             指派成員
           </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setMenusOpen(true)}>
+            <ListTree />
+            指派選單
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       {membersOpen && (
         <RoleMembersDialog role={role} onClose={() => setMembersOpen(false)} />
+      )}
+      {menusOpen && (
+        <RoleMenusDialog role={role} onClose={() => setMenusOpen(false)} />
       )}
     </>
   )

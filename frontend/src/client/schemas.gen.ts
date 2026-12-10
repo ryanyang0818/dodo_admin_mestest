@@ -5294,6 +5294,57 @@ export const RoleMembersUpdateSchema = {
     title: 'RoleMembersUpdate'
 } as const;
 
+export const RoleMenuCandidateSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            title: 'Id'
+        },
+        key: {
+            type: 'string',
+            title: 'Key'
+        },
+        label: {
+            type: 'string',
+            title: 'Label'
+        },
+        parent_id: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Parent Id'
+        },
+        sort_order: {
+            type: 'integer',
+            title: 'Sort Order'
+        },
+        is_active: {
+            type: 'boolean',
+            title: 'Is Active'
+        },
+        is_visible: {
+            type: 'boolean',
+            title: 'Is Visible'
+        },
+        access_policy: {
+            type: 'string',
+            title: 'Access Policy'
+        },
+        assigned: {
+            type: 'boolean',
+            title: 'Assigned'
+        }
+    },
+    type: 'object',
+    required: ['id', 'key', 'label', 'sort_order', 'is_active', 'is_visible', 'access_policy', 'assigned'],
+    title: 'RoleMenuCandidate'
+} as const;
+
 export const RoleMenuItemSchema = {
     properties: {
         key: {
@@ -5319,6 +5370,31 @@ export const RoleMenuItemSchema = {
     type: 'object',
     required: ['key', 'label'],
     title: 'RoleMenuItem'
+} as const;
+
+export const RoleMenusUpdateSchema = {
+    properties: {
+        add_menu_ids: {
+            items: {
+                type: 'string',
+                format: 'uuid'
+            },
+            type: 'array',
+            title: 'Add Menu Ids',
+            default: []
+        },
+        remove_menu_ids: {
+            items: {
+                type: 'string',
+                format: 'uuid'
+            },
+            type: 'array',
+            title: 'Remove Menu Ids',
+            default: []
+        }
+    },
+    type: 'object',
+    title: 'RoleMenusUpdate'
 } as const;
 
 export const RoleReportResponseSchema = {

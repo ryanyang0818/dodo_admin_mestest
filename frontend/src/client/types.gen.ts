@@ -779,10 +779,27 @@ export type RoleMembersUpdate = {
     remove_user_ids?: Array<(string)>;
 };
 
+export type RoleMenuCandidate = {
+    id: string;
+    key: string;
+    label: string;
+    parent_id?: (string | null);
+    sort_order: number;
+    is_active: boolean;
+    is_visible: boolean;
+    access_policy: string;
+    assigned: boolean;
+};
+
 export type RoleMenuItem = {
     key: string;
     label: string;
     path?: (string | null);
+};
+
+export type RoleMenusUpdate = {
+    add_menu_ids?: Array<(string)>;
+    remove_menu_ids?: Array<(string)>;
 };
 
 export type RoleReportResponse = {
@@ -1504,6 +1521,19 @@ export type PageSystemRolesUpdateRoleMembersData = {
 };
 
 export type PageSystemRolesUpdateRoleMembersResponse = (Message);
+
+export type PageSystemRolesReadRoleMenusData = {
+    roleId: string;
+};
+
+export type PageSystemRolesReadRoleMenusResponse = (Array<RoleMenuCandidate>);
+
+export type PageSystemRolesUpdateRoleMenusData = {
+    requestBody: RoleMenusUpdate;
+    roleId: string;
+};
+
+export type PageSystemRolesUpdateRoleMenusResponse = (Message);
 
 export type PageTodoReportReadTodoReportResponse = (TodoReportResponse);
 

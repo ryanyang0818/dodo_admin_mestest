@@ -8,7 +8,7 @@ from sqlalchemy import text
 from sqlmodel import SQLModel, col, select
 
 from app.api.deps import SessionDep, menu_key_to_path, require_menu
-from app.models import Message, Role, User, UserRole
+from app.models import Menu, Message, Role, RoleMenu, User, UserRole
 
 
 MENU_KEY = 'system.role-report'
@@ -173,3 +173,74 @@ def updateRoleMembers(
     session.delete(links[user_id])
   session.commit()
   return Message(message='Role members updated')
+
+
+class RoleMenuCandidate(SQLModel):
+  id: str
+  key: str
+  label: str
+  parent_id: str | None = None
+  sort_order: int
+  is_active: bool
+  is_visible: bool
+  access_policy: str
+  assigned: bool
+
+
+class RoleMenusUpdate(SQLModel):
+  add_menu_ids: list[uuid.UUID] = []
+  remove_menu_ids: list[uuid.UUID] = []
+
+
+# 讀取指定角色目前的選單授權，找不到角色回 404
+def readRoleMenuLinks(session: SessionDep, role_id: uuid.UUID) -> dict[uuid.UUID, RoleMenu]:
+  if not session.get(Role, role_id):
+    raise HTTPException(status_code=404, detail='Role not found')
+  links = session.exec(select(RoleMenu).where(RoleMenu.role_id == role_id)).all()
+  return {link.menu_id: link for link in links}
+
+
+# 全部選單，並標示是否已授權給此角色
+@roles_router.get('/{role_id}/menus', response_model=list[RoleMenuCandidate])
+def readRoleMenus(session: SessionDep, role_id: uuid.UUID) -> list[RoleMenuCandidate]:
+  links = readRoleMenuLinks(session, role_id)
+  menus = session.exec(select(Menu).order_by(col(Menu.sort_order), col(Menu.key))).all()
+  return [
+    RoleMenuCandidate(
+      id=str(menu.id),
+      key=menu.key,
+      label=menu.label,
+      parent_id=str(menu.parent_id) if menu.parent_id else None,
+      sort_order=menu.sort_order,
+      is_active=menu.is_active,
+      is_visible=menu.is_visible,
+      access_policy=menu.access_policy,
+      assigned=menu.id in links,
+    )
+    for menu in menus
+  ]
+
+
+# 只套用差異；移除僅解除 role_menu 關聯，選單本身保留
+@roles_router.patch('/{role_id}/menus', response_model=Message)
+def updateRoleMenus(
+  session: SessionDep, role_id: uuid.UUID, body: RoleMenusUpdate
+) -> Message:
+  add_ids = set(body.add_menu_ids)
+  remove_ids = set(body.remove_menu_ids)
+  if add_ids & remove_ids:
+    raise HTTPException(status_code=422, detail='Cannot add and remove the same menu')
+
+  links = readRoleMenuLinks(session, role_id)
+  new_ids = add_ids - links.keys()
+  if new_ids:
+    found = session.exec(select(Menu.id).where(col(Menu.id).in_(new_ids))).all()
+    if len(found) != len(new_ids):
+      raise HTTPException(status_code=404, detail='Menu not found')
+
+  for menu_id in new_ids:
+    session.add(RoleMenu(role_id=role_id, menu_id=menu_id))
+  for menu_id in remove_ids & links.keys():
+    session.delete(links[menu_id])
+  session.commit()
+  return Message(message='Role menus updated')
