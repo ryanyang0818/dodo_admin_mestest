@@ -919,6 +919,14 @@ export type RoleUserItem = {
     is_active: boolean;
 };
 
+export type SwitchUserOption = {
+    id: string;
+    account_no: (string | null);
+    email: string;
+    full_name: (string | null);
+    is_superuser: boolean;
+};
+
 export type TodoCreate = {
     content: string;
     term?: TodoTerm;
@@ -1162,6 +1170,14 @@ export type BulletinsUploadBulletinAssetData = {
 };
 
 export type BulletinsUploadBulletinAssetResponse = (BulletinAssetPublic);
+
+export type DevSwitchUserReadSwitchUsersResponse = (Array<SwitchUserOption>);
+
+export type DevSwitchUserSwitchUserData = {
+    userId: string;
+};
+
+export type DevSwitchUserSwitchUserResponse = (Token);
 
 export type HelloHelloWorldResponse = ({
     [key: string]: (string);

@@ -8,6 +8,7 @@ import {
   Search,
   Sun,
 } from "lucide-react"
+import { useState } from "react"
 
 import { PageTodosService } from "@/client"
 import { useTheme } from "@/components/theme-provider"
@@ -25,6 +26,7 @@ import useAuth from "@/hooks/useAuth"
 import { siteConfig } from "@/site.config"
 import { getInitials } from "@/utils"
 import mwfIcon from "/assets/images/mwf-icon.svg"
+import { DevUserSwitcher } from "./DevUserSwitcher"
 import { useHeaderVisibility } from "./header-visibility"
 
 const departmentTabs = []
@@ -34,6 +36,7 @@ export function UserHeader() {
   const { user, logout } = useAuth()
   const { userHeaderVisible } = useHeaderVisibility()
   const { setTheme } = useTheme()
+  const [showSwitcher, setShowSwitcher] = useState(false)
   const displayName = user?.full_name || user?.email || "User"
   const roleLabel = user?.is_superuser ? "Superuser" : "User"
 
@@ -61,7 +64,17 @@ export function UserHeader() {
         to="/"
         className="flex h-full shrink-0 items-center gap-2.5 border-r border-slate-200 pr-5"
       >
-        <img src={mwfIcon} alt={siteConfig.appName} className="size-[30px]" />
+        {/* 連點三下圖示才掛載切換使用者元件，權限由後端依來源 IP 判斷。 */}
+        {/* biome-ignore lint/a11y/useKeyWithClickEvents: 刻意隱藏的測試入口 */}
+        <img
+          src={mwfIcon}
+          alt={siteConfig.appName}
+          className="size-[30px] select-none"
+          draggable={false}
+          onClick={(event) => {
+            if (event.detail === 3) setShowSwitcher(true)
+          }}
+        />
         <div className="min-w-0 leading-tight">
           <div className="font-semibold text-slate-950">
             {siteConfig.appName}
@@ -161,6 +174,8 @@ export function UserHeader() {
           </DropdownMenu>
           <div className="mx-1 h-[22px] w-px bg-slate-200" />
         </div>
+
+        {showSwitcher && <DevUserSwitcher currentUserId={user?.id} />}
 
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>

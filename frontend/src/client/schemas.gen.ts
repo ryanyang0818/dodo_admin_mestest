@@ -5953,6 +5953,49 @@ export const RoleUserItemSchema = {
     title: 'RoleUserItem'
 } as const;
 
+export const SwitchUserOptionSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        account_no: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Account No'
+        },
+        email: {
+            type: 'string',
+            title: 'Email'
+        },
+        full_name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Full Name'
+        },
+        is_superuser: {
+            type: 'boolean',
+            title: 'Is Superuser'
+        }
+    },
+    type: 'object',
+    required: ['id', 'account_no', 'email', 'full_name', 'is_superuser'],
+    title: 'SwitchUserOption'
+} as const;
+
 export const TodoCreateSchema = {
     properties: {
         content: {

@@ -60,6 +60,8 @@ class Settings(BaseSettings):
     DB_ENCRYPT: bool = True
     DB_TRUST_SERVER_CERTIFICATE: bool = True
     DB_QUERY_TIMEOUT: int = 15
+    # 可使用「切換使用者」的來源 IP（逗號分隔）；空白即停用，正式區不要設定。
+    DEV_SWITCH_USER_IPS: str = ""
     BULLETIN_UPLOAD_DIR: str = "upload/bulletins"
     BULLETIN_MAX_IMAGE_BYTES: int = 5 * 1024 * 1024
 
