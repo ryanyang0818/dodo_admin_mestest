@@ -1,0 +1,27 @@
+.inspection-preview-scroll { overflow-x: auto; padding: 0 24px 32px; }
+.inspection-print-pages { color: #111; font-family: Arial, "Microsoft JhengHei", sans-serif; }
+.inspection-paper { box-sizing: border-box; width: 1080px; min-height: 710px; margin: 0 auto 24px; padding: 40px 32px; background: white; box-shadow: 0 2px 12px #0001; font-size: 12px; line-height: 1.5; }
+.inspection-paper-heading { text-align: center; margin: 4px 0 8px; font-size: 16px; }
+.inspection-company { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 22px; font-weight: 600; letter-spacing: 2px; }
+.inspection-company img { width: 30px; height: 28px; object-fit: contain; }
+.inspection-document { min-height: 18px; text-align: right; font-size: 11px; }
+.inspection-paper table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 6px; }
+.inspection-paper th, .inspection-paper td { border: 1px solid #111; padding: 4px 5px; text-align: center; font-weight: normal; overflow-wrap: anywhere; white-space: pre-wrap; }
+.inspection-paper .inspection-item-name { text-align: left; }
+.inspection-paper .inspection-date { white-space: nowrap; font-size: 10px; }
+.inspection-paper .inspection-notes td { text-align: left; min-height: 40px; }
+.inspection-paper .inspection-notes th, .inspection-paper .inspection-notes td { height: 42px; }
+.inspection-reviewer { text-align: right; margin: 4px 0 10px; }
+.inspection-paper footer { font-size: 11px; }
+@media print {
+  @page inspection-sheet { size: A4 landscape; margin: 10mm; }
+  body.inspection-print-document { margin: 0; padding: 0; background: white; }
+  .inspection-paper { page: inspection-sheet; width: 100%; min-height: 0; margin: 0; padding: 4mm 0; box-shadow: none; break-after: page; font-size: 9pt; }
+  .inspection-paper:last-child { break-after: auto; }
+  .inspection-paper thead { display: table-header-group; }
+  .inspection-paper tr { break-inside: avoid; }
+  .inspection-paper-heading { break-after: avoid; }
+  .inspection-company { font-size: 16pt; }
+  .inspection-paper footer { font-size: 8pt; }
+  .inspection-paper .inspection-date { font-size: 7.5pt; }
+}

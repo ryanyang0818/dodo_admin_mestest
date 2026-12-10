@@ -3,7 +3,7 @@ import {
   type ColumnDef, type PaginationState, type OnChangeFn,
   flexRender, getCoreRowModel, useReactTable,
 } from "@tanstack/react-table"
-import { ChevronDown, Copy, Download, Search } from "lucide-react"
+import { ChevronDown, Copy, Download, Printer, Search } from "lucide-react"
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react"
 
 import { ApiError, type InspectionForm, type InspectionPage, PageMesInspectionQueryService as Api } from "@/client"
@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import useCustomToast from "@/hooks/useCustomToast"
 import { dodoReportConfig as config } from "./dodo-report.config"
+import { InspectionPrintDialog } from "./InspectionPrintDialog"
 
 type Row = InspectionPage["data"][number]
 type Conditions = { lot: string; inspSid: string }
@@ -150,6 +151,7 @@ export function MesInspectionQuery() {
   const [sql, setSql] = useState<string | null>(null)
   const [sqlBusy, setSqlBusy] = useState(false)
   const [exporting, setExporting] = useState(false)
+  const [printConditions, setPrintConditions] = useState<Conditions | null>(null)
   const { showErrorToast, showSuccessToast } = useCustomToast()
   const forms = useQuery({ queryKey: [config.reportKey, "forms"], queryFn: () => Api.readInspectionForms(), staleTime: 300000 })
   const availableForms = useMemo(() => {
@@ -257,6 +259,8 @@ export function MesInspectionQuery() {
         </div></div>
       <InspectionFormSelect key={lotInfo ? `${lotInfo.lot}:${lotInfo.partno}` : "all"} forms={availableForms} value={inspSid} onChange={setInspSid} loading={forms.isPending || lotBusy} error={forms.isError} />
       <Button type="submit" disabled={!lot.trim() || !inspSid || sheets.isFetching}><Search className="size-4" />查詢</Button>
+      <Button type="button" variant="outline" disabled={!lot.trim() || !inspSid || lotBusy || forms.isPending}
+        onClick={() => setPrintConditions({ lot: lot.trim(), inspSid })}><Printer className="size-4" />列印預覽</Button>
     </form>}
     {lotBusy && <p role="status" className="text-sm text-muted-foreground">查詢批號料號中…</p>}
     {lotError && <p role="alert" className="text-sm text-destructive">{lotError}</p>}
@@ -287,6 +291,7 @@ export function MesInspectionQuery() {
           pagination={tab === "measurements" ? rawPage : parameterPage} onPaginationChange={tab === "measurements" ? setRawPage : setParameterPage} />
       </section>}
     </>}
+    {printConditions && <InspectionPrintDialog key={`${printConditions.lot}:${printConditions.inspSid}`} {...printConditions} onClose={() => setPrintConditions(null)} />}
     <Dialog open={sql !== null} onOpenChange={(open) => { if (!open) setSql(null) }}><DialogContent className="max-w-5xl">
       <DialogHeader><DialogTitle>查詢 SQL</DialogTitle><DialogDescription>MES 正式區唯讀語法，包含三項查詢的筆數與當前分頁；未選檢驗單時只提供列表 SQL。</DialogDescription></DialogHeader>
       <Button variant="outline" className="w-fit" onClick={() => void copySql()}><Copy className="size-4" />複製 SQL</Button>

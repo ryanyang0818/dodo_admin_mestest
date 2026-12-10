@@ -13,6 +13,7 @@ from sqlmodel import Field, SQLModel
 
 from app.api.deps import menu_key_to_path, require_menu
 from app.core.mes_db import MesConnectionDep
+from app.core.mes_inspection_print import InspectionPrint, readPrint
 
 MENU_KEY = "mes.inspection-query"
 EXPORT_LIMIT = 50000
@@ -178,6 +179,19 @@ def readInspectionForms(connection: MesConnectionDep) -> InspectionForms:
 @router.get("/", response_model=InspectionPage)
 def readInspectionSheets(connection: MesConnectionDep, filters: FiltersDep) -> InspectionPage:
   return readInspectionPage(connection, "sheets", filters)
+
+
+# 產生整批檢驗套表，保留資料缺漏提示；沿用此路由的選單權限。
+@router.get("/print", response_model=InspectionPrint)
+def readInspectionPrint(connection: MesConnectionDep, filters: FiltersDep) -> InspectionPrint:
+  # 套表永遠讀取整批及表單；不受列表分頁或選取單張影響。
+  driver = connection.connection.driver_connection
+  previous_timeout = driver.timeout
+  try:
+    driver.timeout = 15
+    return readPrint(connection, filters.lot, filters.insp_sid)
+  finally:
+    driver.timeout = previous_timeout
 
 
 # 查詢所選檢驗單原始量測值，保留文字與布林原值。
