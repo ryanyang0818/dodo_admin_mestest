@@ -22,6 +22,7 @@ import {
 } from "lucide-react"
 import {
   type FormEvent,
+  useCallback,
   useEffect,
   useId,
   useMemo,
@@ -34,6 +35,7 @@ import {
   type PageErpWoReadonlyReadErpWoData,
 } from "@/client"
 import { PageHeader } from "@/components/Common/PageHeader"
+import { SlidePanel } from "@/components/Common/SlidePanel"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -67,9 +69,19 @@ import {
 import { ErpWoDetailDialog } from "./ErpWoDetailDialog"
 import { woError, woText } from "./format"
 import { SaveTrackingDialog } from "./SaveTrackingDialog"
+import { TrackingPanel } from "./TrackingPanel"
 import "@/components/ErpItemReadonly/ErpItemReadonly.css"
 
 type PageSize = 0 | 25 | 50 | 100
+
+// 即時過濾比對的欄位
+const quickFilterKeys = [
+  "wo",
+  "part_no",
+  "specification",
+  "name",
+  "lot_no",
+] as const
 
 type Filters = {
   inputDateFrom: string
@@ -231,6 +243,9 @@ export function ErpWoReadonly() {
   const [selectedOrders, setSelectedOrders] = useState<Set<string>>(new Set())
   const [savingOrders, setSavingOrders] = useState<string[] | null>(null)
   const [selectingAll, setSelectingAll] = useState(false)
+  const [quickFilter, setQuickFilter] = useState("")
+  const [trackingOpen, setTrackingOpen] = useState(false)
+  const closeTracking = useCallback(() => setTrackingOpen(false), [])
   const selectionVersion = useRef(0)
   const [exporting, setExporting] = useState(false)
   const exportInProgress = useRef(false)
@@ -343,8 +358,17 @@ export function ErpWoReadonly() {
       })),
     [query.isPlaceholderData, toast],
   )
+  // 只過濾已載入的資料，不重新查詢 ERP
+  const visibleRows = useMemo(() => {
+    const rows = query.data?.data ?? emptyRows
+    const keyword = quickFilter.trim().toLowerCase()
+    if (!keyword) return rows
+    return rows.filter((row) =>
+      quickFilterKeys.some((key) => row[key]?.toLowerCase().includes(keyword)),
+    )
+  }, [query.data, quickFilter])
   const table = useReactTable({
-    data: query.data?.data ?? emptyRows,
+    data: visibleRows,
     columns,
     getRowId: (row) => row.wo,
     state: {
@@ -385,10 +409,7 @@ export function ErpWoReadonly() {
   }, [query.isSuccess, query.isPlaceholderData, page, pages])
 
   // 詳細視窗的上一張／下一張順序＝列表目前顯示順序。
-  const rowWos = useMemo(
-    () => (query.data?.data ?? emptyRows).map((row) => row.wo),
-    [query.data],
-  )
+  const rowWos = useMemo(() => visibleRows.map((row) => row.wo), [visibleRows])
 
   // 切換明細時，列表選取列同步移動並捲到可見位置。
   function navigateDetail(wo: string) {
@@ -818,7 +839,21 @@ export function ErpWoReadonly() {
         >
           保存為追蹤清單
         </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          aria-expanded={trackingOpen}
+          onClick={() => setTrackingOpen((open) => !open)}
+        >
+          追蹤清單
+        </Button>
       </div>
+      {trackingOpen && (
+        <SlidePanel title="追蹤清單" onClose={closeTracking}>
+          <TrackingPanel selectedOrders={selectedOrders} />
+        </SlidePanel>
+      )}
       {savingOrders !== null && (
         <SaveTrackingDialog
           workOrders={savingOrders}
@@ -826,7 +861,22 @@ export function ErpWoReadonly() {
         />
       )}
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <span>雙擊工單編號查看明細。</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            type="search"
+            aria-label="即時過濾查詢結果"
+            placeholder="即時過濾：工單、料號、品名、規格、批號"
+            className="h-8 w-72"
+            value={quickFilter}
+            onChange={(event) => setQuickFilter(event.target.value)}
+          />
+          {quickFilter.trim() && (
+            <span role="status">
+              本頁顯示 {visibleRows.length} / {query.data?.data.length ?? 0} 筆
+            </span>
+          )}
+          <span>雙擊工單編號查看明細。</span>
+        </div>
         <div className="ml-auto flex items-center gap-2">
           {config.enableExport && (
             <Button
@@ -958,20 +1008,18 @@ export function ErpWoReadonly() {
                     aria-label="全選當頁工單"
                     disabled={query.isPlaceholderData || selectingAll}
                     checked={
-                      Boolean(query.data?.data.length) &&
-                      query.data!.data.every((row) =>
-                        selectedOrders.has(row.wo),
-                      )
+                      visibleRows.length > 0 &&
+                      visibleRows.every((row) => selectedOrders.has(row.wo))
                     }
                     ref={(node) => {
                       if (node)
                         node.indeterminate =
                           Boolean(
-                            query.data?.data.some((row) =>
+                            visibleRows.some((row) =>
                               selectedOrders.has(row.wo),
                             ),
                           ) &&
-                          !query.data?.data.every((row) =>
+                          !visibleRows.every((row) =>
                             selectedOrders.has(row.wo),
                           )
                     }}
@@ -979,7 +1027,7 @@ export function ErpWoReadonly() {
                       const checked = event.target.checked
                       setSelectedOrders((current) => {
                         const next = new Set(current)
-                        for (const row of query.data?.data ?? []) {
+                        for (const row of visibleRows) {
                           if (checked) next.add(row.wo)
                           else next.delete(row.wo)
                         }

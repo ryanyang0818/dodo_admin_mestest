@@ -3,7 +3,7 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { BulletinsReadBulletinsData, BulletinsReadBulletinsResponse, BulletinsCreateBulletinData, BulletinsCreateBulletinResponse, BulletinsReadBulletinData, BulletinsReadBulletinResponse, BulletinsUpdateBulletinData, BulletinsUpdateBulletinResponse, BulletinsUploadBulletinAssetData, BulletinsUploadBulletinAssetResponse, DevSwitchUserReadSwitchUsersResponse, DevSwitchUserSwitchUserData, DevSwitchUserSwitchUserResponse, HelloHelloWorldResponse, ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, MenusReadMyMenuTreeResponse, PageDatabaseMesDictionaryReadMesTablesData, PageDatabaseMesDictionaryReadMesTablesResponse, PageDatabaseMesDictionaryReadMesColumnsData, PageDatabaseMesDictionaryReadMesColumnsResponse, PageDatabaseTtDictionaryReadTtTablesData, PageDatabaseTtDictionaryReadTtTablesResponse, PageDatabaseTtDictionaryReadTtColumnsData, PageDatabaseTtDictionaryReadTtColumnsResponse, PageErpItemReadonlyItemSqlData, PageErpItemReadonlyItemSqlResponse, PageErpItemReadonlyReadItemsData, PageErpItemReadonlyReadItemsResponse, PageErpItemReadonlyReadItemDetailData, PageErpItemReadonlyReadItemDetailResponse, PageErpItemReadonlyItemOptionsResponse, PageErpItemReadonlyExportItemsData, PageErpItemReadonlyExportItemsResponse, PageErpMenuReadonlyReadErpMenuData, PageErpMenuReadonlyReadErpMenuResponse, PageErpSlipReadonlyReadErpSlipsResponse, PageErpWoReadonlyReadErpWoSqlData, PageErpWoReadonlyReadErpWoSqlResponse, PageErpWoReadonlyReadErpWoOptionsResponse, PageErpWoReadonlyReadErpWoLinesResponse, PageErpWoReadonlyReadErpWoDetailData, PageErpWoReadonlyReadErpWoDetailResponse, PageErpWoReadonlyReadErpWoMaterialsData, PageErpWoReadonlyReadErpWoMaterialsResponse, PageErpWoReadonlyReadErpWoData, PageErpWoReadonlyReadErpWoResponse, PageHrUserReportReadUserReportResponse, PageMesInspectionQueryReadInspectionLotData, PageMesInspectionQueryReadInspectionLotResponse, PageMesInspectionQueryReadInspectionFormsResponse, PageMesInspectionQueryReadInspectionSheetsData, PageMesInspectionQueryReadInspectionSheetsResponse, PageMesInspectionQueryReadInspectionPrintData, PageMesInspectionQueryReadInspectionPrintResponse, PageMesInspectionQueryReadInspectionMeasurementsData, PageMesInspectionQueryReadInspectionMeasurementsResponse, PageMesInspectionQueryReadInspectionParametersData, PageMesInspectionQueryReadInspectionParametersResponse, PageMesInspectionQueryReadInspectionSqlData, PageMesInspectionQueryReadInspectionSqlResponse, PageMesInspectionQueryExportInspectionMeasurementsData, PageMesInspectionQueryExportInspectionMeasurementsResponse, PageMesUserReportReadMesUserReportSqlData, PageMesUserReportReadMesUserReportSqlResponse, PageMesUserReportReadMesUserReportData, PageMesUserReportReadMesUserReportResponse, PageMesUserReportReadMesUserReportOptionsResponse, PageMesWoReportReadMesWoReportSqlData, PageMesWoReportReadMesWoReportSqlResponse, PageMesWoReportReadMesWoReportData, PageMesWoReportReadMesWoReportResponse, PageMesWoReportReadMesWoReportOptionsResponse, PageMesWorkReportReadMesWorkReportSqlData, PageMesWorkReportReadMesWorkReportSqlResponse, PageMesWorkReportReadMesWorkReportOptionsResponse, PageMesWorkReportExportMesWorkReportData, PageMesWorkReportExportMesWorkReportResponse, PageMesWorkReportReadMesWorkReportDetailsData, PageMesWorkReportReadMesWorkReportDetailsResponse, PageMesWorkReportReadMesWorkReportData, PageMesWorkReportReadMesWorkReportResponse, PageQaEdcGroupReadQaEdcGroupsData, PageQaEdcGroupReadQaEdcGroupsResponse, PageQaEdcGroupReadQaEdcGroupVersionsData, PageQaEdcGroupReadQaEdcGroupVersionsResponse, PageQaEdcGroupReadQaEdcGroupItemsData, PageQaEdcGroupReadQaEdcGroupItemsResponse, PageQaEdcParameterReadQaEdcParametersData, PageQaEdcParameterReadQaEdcParametersResponse, PageQaEdcParameterReadQaEdcParameterDetailData, PageQaEdcParameterReadQaEdcParameterDetailResponse, PageQaEdcParameterReadQaEdcParameterReferencesData, PageQaEdcParameterReadQaEdcParameterReferencesResponse, PageSystemMenusReadMenusData, PageSystemMenusReadMenusResponse, PageSystemMenusCreateMenuData, PageSystemMenusCreateMenuResponse, PageSystemMenusReadMenuData, PageSystemMenusReadMenuResponse, PageSystemMenusUpdateMenuData, PageSystemMenusUpdateMenuResponse, PageSystemMenusDeleteMenuData, PageSystemMenusDeleteMenuResponse, PageSystemRoleReportReadRoleReportResponse, PageSystemRolesReadRoleReportResponse, PageSystemRolesReadRoleMembersData, PageSystemRolesReadRoleMembersResponse, PageSystemRolesUpdateRoleMembersData, PageSystemRolesUpdateRoleMembersResponse, PageSystemRolesReadRoleMenusData, PageSystemRolesReadRoleMenusResponse, PageSystemRolesUpdateRoleMenusData, PageSystemRolesUpdateRoleMenusResponse, PageTodoReportReadTodoReportResponse, PageTodosReadTodosData, PageTodosReadTodosResponse, PageTodosCreateTodoData, PageTodosCreateTodoResponse, PageTodosReadTodoData, PageTodosReadTodoResponse, PageTodosUpdateTodoData, PageTodosUpdateTodoResponse, PageTodosDeleteTodoData, PageTodosDeleteTodoResponse, PrivateCreateUserData, PrivateCreateUserResponse, PublicBulletinsReadPublicBulletinsData, PublicBulletinsReadPublicBulletinsResponse, PublicBulletinsReadPublicBulletinData, PublicBulletinsReadPublicBulletinResponse, PublicBulletinsReadPublicBulletinAssetData, PublicBulletinsReadPublicBulletinAssetResponse, TestReadHelloResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse, WoTrackingSaveTrackingListData, WoTrackingSaveTrackingListResponse } from './types.gen';
+import type { BulletinsReadBulletinsData, BulletinsReadBulletinsResponse, BulletinsCreateBulletinData, BulletinsCreateBulletinResponse, BulletinsReadBulletinData, BulletinsReadBulletinResponse, BulletinsUpdateBulletinData, BulletinsUpdateBulletinResponse, BulletinsUploadBulletinAssetData, BulletinsUploadBulletinAssetResponse, DevSwitchUserReadSwitchUsersResponse, DevSwitchUserSwitchUserData, DevSwitchUserSwitchUserResponse, HelloHelloWorldResponse, ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, MenusReadMyMenuTreeResponse, PageDatabaseMesDictionaryReadMesTablesData, PageDatabaseMesDictionaryReadMesTablesResponse, PageDatabaseMesDictionaryReadMesColumnsData, PageDatabaseMesDictionaryReadMesColumnsResponse, PageDatabaseTtDictionaryReadTtTablesData, PageDatabaseTtDictionaryReadTtTablesResponse, PageDatabaseTtDictionaryReadTtColumnsData, PageDatabaseTtDictionaryReadTtColumnsResponse, PageErpItemReadonlyItemSqlData, PageErpItemReadonlyItemSqlResponse, PageErpItemReadonlyReadItemsData, PageErpItemReadonlyReadItemsResponse, PageErpItemReadonlyReadItemDetailData, PageErpItemReadonlyReadItemDetailResponse, PageErpItemReadonlyItemOptionsResponse, PageErpItemReadonlyExportItemsData, PageErpItemReadonlyExportItemsResponse, PageErpMenuReadonlyReadErpMenuData, PageErpMenuReadonlyReadErpMenuResponse, PageErpSlipReadonlyReadErpSlipsResponse, PageErpWoReadonlyReadErpWoSqlData, PageErpWoReadonlyReadErpWoSqlResponse, PageErpWoReadonlyReadErpWoOptionsResponse, PageErpWoReadonlyReadErpWoLinesResponse, PageErpWoReadonlyReadErpWoDetailData, PageErpWoReadonlyReadErpWoDetailResponse, PageErpWoReadonlyReadErpWoMaterialsData, PageErpWoReadonlyReadErpWoMaterialsResponse, PageErpWoReadonlyReadErpWoData, PageErpWoReadonlyReadErpWoResponse, PageHrUserReportReadUserReportResponse, PageMesInspectionQueryReadInspectionLotData, PageMesInspectionQueryReadInspectionLotResponse, PageMesInspectionQueryReadInspectionFormsResponse, PageMesInspectionQueryReadInspectionSheetsData, PageMesInspectionQueryReadInspectionSheetsResponse, PageMesInspectionQueryReadInspectionPrintData, PageMesInspectionQueryReadInspectionPrintResponse, PageMesInspectionQueryReadInspectionMeasurementsData, PageMesInspectionQueryReadInspectionMeasurementsResponse, PageMesInspectionQueryReadInspectionParametersData, PageMesInspectionQueryReadInspectionParametersResponse, PageMesInspectionQueryReadInspectionSqlData, PageMesInspectionQueryReadInspectionSqlResponse, PageMesInspectionQueryExportInspectionMeasurementsData, PageMesInspectionQueryExportInspectionMeasurementsResponse, PageMesUserReportReadMesUserReportSqlData, PageMesUserReportReadMesUserReportSqlResponse, PageMesUserReportReadMesUserReportData, PageMesUserReportReadMesUserReportResponse, PageMesUserReportReadMesUserReportOptionsResponse, PageMesWoReportReadMesWoReportSqlData, PageMesWoReportReadMesWoReportSqlResponse, PageMesWoReportReadMesWoReportData, PageMesWoReportReadMesWoReportResponse, PageMesWoReportReadMesWoReportOptionsResponse, PageMesWorkReportReadMesWorkReportSqlData, PageMesWorkReportReadMesWorkReportSqlResponse, PageMesWorkReportReadMesWorkReportOptionsResponse, PageMesWorkReportExportMesWorkReportData, PageMesWorkReportExportMesWorkReportResponse, PageMesWorkReportReadMesWorkReportDetailsData, PageMesWorkReportReadMesWorkReportDetailsResponse, PageMesWorkReportReadMesWorkReportData, PageMesWorkReportReadMesWorkReportResponse, PageQaEdcGroupReadQaEdcGroupsData, PageQaEdcGroupReadQaEdcGroupsResponse, PageQaEdcGroupReadQaEdcGroupVersionsData, PageQaEdcGroupReadQaEdcGroupVersionsResponse, PageQaEdcGroupReadQaEdcGroupItemsData, PageQaEdcGroupReadQaEdcGroupItemsResponse, PageQaEdcParameterReadQaEdcParametersData, PageQaEdcParameterReadQaEdcParametersResponse, PageQaEdcParameterReadQaEdcParameterDetailData, PageQaEdcParameterReadQaEdcParameterDetailResponse, PageQaEdcParameterReadQaEdcParameterReferencesData, PageQaEdcParameterReadQaEdcParameterReferencesResponse, PageSystemMenusReadMenusData, PageSystemMenusReadMenusResponse, PageSystemMenusCreateMenuData, PageSystemMenusCreateMenuResponse, PageSystemMenusReadMenuData, PageSystemMenusReadMenuResponse, PageSystemMenusUpdateMenuData, PageSystemMenusUpdateMenuResponse, PageSystemMenusDeleteMenuData, PageSystemMenusDeleteMenuResponse, PageSystemRoleReportReadRoleReportResponse, PageSystemRolesReadRoleReportResponse, PageSystemRolesReadRoleMembersData, PageSystemRolesReadRoleMembersResponse, PageSystemRolesUpdateRoleMembersData, PageSystemRolesUpdateRoleMembersResponse, PageSystemRolesReadRoleMenusData, PageSystemRolesReadRoleMenusResponse, PageSystemRolesUpdateRoleMenusData, PageSystemRolesUpdateRoleMenusResponse, PageTodoReportReadTodoReportResponse, PageTodosReadTodosData, PageTodosReadTodosResponse, PageTodosCreateTodoData, PageTodosCreateTodoResponse, PageTodosReadTodoData, PageTodosReadTodoResponse, PageTodosUpdateTodoData, PageTodosUpdateTodoResponse, PageTodosDeleteTodoData, PageTodosDeleteTodoResponse, PrivateCreateUserData, PrivateCreateUserResponse, PublicBulletinsReadPublicBulletinsData, PublicBulletinsReadPublicBulletinsResponse, PublicBulletinsReadPublicBulletinData, PublicBulletinsReadPublicBulletinResponse, PublicBulletinsReadPublicBulletinAssetData, PublicBulletinsReadPublicBulletinAssetResponse, TestReadHelloResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse, WoTrackingSaveTrackingListData, WoTrackingSaveTrackingListResponse, WoTrackingReadTrackingListsData, WoTrackingReadTrackingListsResponse, WoTrackingReadTrackingListData, WoTrackingReadTrackingListResponse, WoTrackingRenameTrackingListData, WoTrackingRenameTrackingListResponse, WoTrackingReadTrackingRowsData, WoTrackingReadTrackingRowsResponse, WoTrackingSetTrackingStatusData, WoTrackingSetTrackingStatusResponse, WoTrackingAddTrackingItemsData, WoTrackingAddTrackingItemsResponse, WoTrackingRemoveTrackingItemsData, WoTrackingRemoveTrackingItemsResponse } from './types.gen';
 
 export class BulletinsService {
     /**
@@ -2189,6 +2189,165 @@ export class WoTrackingService {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/v1/wo-tracking/',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Tracking Lists
+     * @param data The data for the request.
+     * @param data.wo
+     * @param data.name
+     * @param data.mine
+     * @returns TrackingSummary Successful Response
+     * @throws ApiError
+     */
+    public static readTrackingLists(data: WoTrackingReadTrackingListsData = {}): CancelablePromise<WoTrackingReadTrackingListsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/wo-tracking/',
+            query: {
+                wo: data.wo,
+                name: data.name,
+                mine: data.mine
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Tracking List
+     * @param data The data for the request.
+     * @param data.listId
+     * @returns TrackingDetail Successful Response
+     * @throws ApiError
+     */
+    public static readTrackingList(data: WoTrackingReadTrackingListData): CancelablePromise<WoTrackingReadTrackingListResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/wo-tracking/{list_id}',
+            path: {
+                list_id: data.listId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Rename Tracking List
+     * @param data The data for the request.
+     * @param data.listId
+     * @param data.requestBody
+     * @returns void Successful Response
+     * @throws ApiError
+     */
+    public static renameTrackingList(data: WoTrackingRenameTrackingListData): CancelablePromise<WoTrackingRenameTrackingListResponse> {
+        return __request(OpenAPI, {
+            method: 'PATCH',
+            url: '/api/v1/wo-tracking/{list_id}',
+            path: {
+                list_id: data.listId
+            },
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Tracking Rows
+     * 讀取清單內一頁工單的 ERP 資料（唯讀）；ERP 查無的工單只回編號。
+     * @param data The data for the request.
+     * @param data.listId
+     * @param data.page
+     * @returns ErpWoRow Successful Response
+     * @throws ApiError
+     */
+    public static readTrackingRows(data: WoTrackingReadTrackingRowsData): CancelablePromise<WoTrackingReadTrackingRowsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/wo-tracking/{list_id}/rows',
+            path: {
+                list_id: data.listId
+            },
+            query: {
+                page: data.page
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Set Tracking Status
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns void Successful Response
+     * @throws ApiError
+     */
+    public static setTrackingStatus(data: WoTrackingSetTrackingStatusData): CancelablePromise<WoTrackingSetTrackingStatusResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/wo-tracking/status',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Add Tracking Items
+     * 加入工單，回傳實際新增張數；已移除的工單會恢復。
+     * @param data The data for the request.
+     * @param data.listId
+     * @param data.requestBody
+     * @returns number Successful Response
+     * @throws ApiError
+     */
+    public static addTrackingItems(data: WoTrackingAddTrackingItemsData): CancelablePromise<WoTrackingAddTrackingItemsResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/wo-tracking/{list_id}/items',
+            path: {
+                list_id: data.listId
+            },
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Remove Tracking Items
+     * 以標記方式移除工單，回傳實際移除張數。
+     * @param data The data for the request.
+     * @param data.listId
+     * @param data.requestBody
+     * @returns number Successful Response
+     * @throws ApiError
+     */
+    public static removeTrackingItems(data: WoTrackingRemoveTrackingItemsData): CancelablePromise<WoTrackingRemoveTrackingItemsResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/wo-tracking/{list_id}/items/remove',
+            path: {
+                list_id: data.listId
+            },
             body: data.requestBody,
             mediaType: 'application/json',
             errors: {

@@ -997,11 +997,48 @@ export type TrackingCreate = {
     work_orders: Array<(string)>;
 };
 
+export type TrackingDetail = {
+    id: string;
+    name: string;
+    note: (string | null);
+    owner_name: string;
+    count: number;
+    created_at: string;
+    voided_at: (string | null);
+    can_edit: boolean;
+    work_orders: Array<(string)>;
+};
+
+export type TrackingOrders = {
+    work_orders: Array<(string)>;
+};
+
+export type TrackingRename = {
+    name: string;
+    note?: (string | null);
+};
+
 export type TrackingSaved = {
     id: string;
     name: string;
     count: number;
     created_at: string;
+};
+
+export type TrackingStatus = {
+    ids: Array<(string)>;
+    voided: boolean;
+};
+
+export type TrackingSummary = {
+    id: string;
+    name: string;
+    note: (string | null);
+    owner_name: string;
+    count: number;
+    created_at: string;
+    voided_at: (string | null);
+    can_edit: boolean;
 };
 
 export type TtColumnRow = {
@@ -1801,3 +1838,51 @@ export type WoTrackingSaveTrackingListData = {
 };
 
 export type WoTrackingSaveTrackingListResponse = (TrackingSaved);
+
+export type WoTrackingReadTrackingListsData = {
+    mine?: boolean;
+    name?: string;
+    wo?: string;
+};
+
+export type WoTrackingReadTrackingListsResponse = (Array<TrackingSummary>);
+
+export type WoTrackingReadTrackingListData = {
+    listId: string;
+};
+
+export type WoTrackingReadTrackingListResponse = (TrackingDetail);
+
+export type WoTrackingRenameTrackingListData = {
+    listId: string;
+    requestBody: TrackingRename;
+};
+
+export type WoTrackingRenameTrackingListResponse = (void);
+
+export type WoTrackingReadTrackingRowsData = {
+    listId: string;
+    page?: number;
+};
+
+export type WoTrackingReadTrackingRowsResponse = (Array<ErpWoRow>);
+
+export type WoTrackingSetTrackingStatusData = {
+    requestBody: TrackingStatus;
+};
+
+export type WoTrackingSetTrackingStatusResponse = (void);
+
+export type WoTrackingAddTrackingItemsData = {
+    listId: string;
+    requestBody: TrackingOrders;
+};
+
+export type WoTrackingAddTrackingItemsResponse = (number);
+
+export type WoTrackingRemoveTrackingItemsData = {
+    listId: string;
+    requestBody: TrackingOrders;
+};
+
+export type WoTrackingRemoveTrackingItemsResponse = (number);

@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query"
 import { useId, useRef, useState } from "react"
 import { WoTrackingService } from "@/client"
 import { Button } from "@/components/ui/button"
@@ -25,6 +26,7 @@ export function SaveTrackingDialog({
   const [saving, setSaving] = useState(false)
   const busy = useRef(false)
   const toast = useCustomToast()
+  const queryClient = useQueryClient()
   return (
     <Dialog
       open={workOrders !== null}
@@ -62,6 +64,7 @@ export function SaveTrackingDialog({
               toast.showSuccessToast(
                 `已保存「${result.name}」，共 ${result.count} 張工單`,
               )
+              void queryClient.invalidateQueries({ queryKey: ["wo-tracking"] })
               onClose()
             } catch {
               toast.showErrorToast("保存失敗，請確認登入狀態或稍後重試。")

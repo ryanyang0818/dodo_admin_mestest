@@ -20,6 +20,9 @@ class WoTrackingList(SQLModel, table=True):
     note: str | None = Field(default=None, sa_column=Column(UnicodeText, nullable=True))
     owner_id: uuid.UUID = Field(foreign_key="user.id", index=True)
     created_at: datetime = Field(default_factory=get_datetime_utc, sa_column=Column(DateTime(timezone=True), nullable=False))
+    # 作廢只做標記；voided_by 不設外鍵，避免擋住使用者帳號維護。
+    voided_at: datetime | None = Field(default=None, sa_column=Column(DateTime(timezone=True), nullable=True))
+    voided_by: uuid.UUID | None = None
 
 
 class WoTrackingItem(SQLModel, table=True):
@@ -27,6 +30,9 @@ class WoTrackingItem(SQLModel, table=True):
     list_id: uuid.UUID = Field(foreign_key="wo_tracking_list.id", primary_key=True)
     wo: str = Field(primary_key=True, max_length=50)
     added_at: datetime = Field(default_factory=get_datetime_utc, sa_column=Column(DateTime(timezone=True), nullable=False))
+    # 移除工單只做標記，重新加入時清除標記。
+    removed_at: datetime | None = Field(default=None, sa_column=Column(DateTime(timezone=True), nullable=True))
+    removed_by: uuid.UUID | None = None
 
 
 # Shared properties

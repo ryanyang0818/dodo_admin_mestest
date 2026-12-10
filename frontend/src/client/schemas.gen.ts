@@ -6374,6 +6374,115 @@ export const TrackingCreateSchema = {
     title: 'TrackingCreate'
 } as const;
 
+export const TrackingDetailSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        name: {
+            type: 'string',
+            title: 'Name'
+        },
+        note: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Note'
+        },
+        owner_name: {
+            type: 'string',
+            title: 'Owner Name'
+        },
+        count: {
+            type: 'integer',
+            title: 'Count'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        },
+        voided_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Voided At'
+        },
+        can_edit: {
+            type: 'boolean',
+            title: 'Can Edit'
+        },
+        work_orders: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Work Orders'
+        }
+    },
+    type: 'object',
+    required: ['id', 'name', 'note', 'owner_name', 'count', 'created_at', 'voided_at', 'can_edit', 'work_orders'],
+    title: 'TrackingDetail'
+} as const;
+
+export const TrackingOrdersSchema = {
+    properties: {
+        work_orders: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            maxItems: 10000,
+            minItems: 1,
+            title: 'Work Orders'
+        }
+    },
+    additionalProperties: false,
+    type: 'object',
+    required: ['work_orders'],
+    title: 'TrackingOrders'
+} as const;
+
+export const TrackingRenameSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            maxLength: 100,
+            minLength: 1,
+            title: 'Name'
+        },
+        note: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 1000
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Note'
+        }
+    },
+    additionalProperties: false,
+    type: 'object',
+    required: ['name'],
+    title: 'TrackingRename'
+} as const;
+
 export const TrackingSavedSchema = {
     properties: {
         id: {
@@ -6398,6 +6507,86 @@ export const TrackingSavedSchema = {
     type: 'object',
     required: ['id', 'name', 'count', 'created_at'],
     title: 'TrackingSaved'
+} as const;
+
+export const TrackingStatusSchema = {
+    properties: {
+        ids: {
+            items: {
+                type: 'string',
+                format: 'uuid'
+            },
+            type: 'array',
+            maxItems: 200,
+            minItems: 1,
+            title: 'Ids'
+        },
+        voided: {
+            type: 'boolean',
+            title: 'Voided'
+        }
+    },
+    additionalProperties: false,
+    type: 'object',
+    required: ['ids', 'voided'],
+    title: 'TrackingStatus'
+} as const;
+
+export const TrackingSummarySchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        name: {
+            type: 'string',
+            title: 'Name'
+        },
+        note: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Note'
+        },
+        owner_name: {
+            type: 'string',
+            title: 'Owner Name'
+        },
+        count: {
+            type: 'integer',
+            title: 'Count'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        },
+        voided_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Voided At'
+        },
+        can_edit: {
+            type: 'boolean',
+            title: 'Can Edit'
+        }
+    },
+    type: 'object',
+    required: ['id', 'name', 'note', 'owner_name', 'count', 'created_at', 'voided_at', 'can_edit'],
+    title: 'TrackingSummary'
 } as const;
 
 export const TtColumnRowSchema = {
