@@ -3,7 +3,7 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { BulletinsReadBulletinsData, BulletinsReadBulletinsResponse, BulletinsCreateBulletinData, BulletinsCreateBulletinResponse, BulletinsReadBulletinData, BulletinsReadBulletinResponse, BulletinsUpdateBulletinData, BulletinsUpdateBulletinResponse, BulletinsUploadBulletinAssetData, BulletinsUploadBulletinAssetResponse, HelloHelloWorldResponse, ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, MenusReadMyMenuTreeResponse, PageDatabaseMesDictionaryReadMesTablesData, PageDatabaseMesDictionaryReadMesTablesResponse, PageDatabaseMesDictionaryReadMesColumnsData, PageDatabaseMesDictionaryReadMesColumnsResponse, PageDatabaseTtDictionaryReadTtTablesData, PageDatabaseTtDictionaryReadTtTablesResponse, PageDatabaseTtDictionaryReadTtColumnsData, PageDatabaseTtDictionaryReadTtColumnsResponse, PageErpItemReadonlyItemSqlData, PageErpItemReadonlyItemSqlResponse, PageErpItemReadonlyReadItemsData, PageErpItemReadonlyReadItemsResponse, PageErpItemReadonlyReadItemDetailData, PageErpItemReadonlyReadItemDetailResponse, PageErpItemReadonlyItemOptionsResponse, PageErpItemReadonlyExportItemsData, PageErpItemReadonlyExportItemsResponse, PageErpMenuReadonlyReadErpMenuData, PageErpMenuReadonlyReadErpMenuResponse, PageErpSlipReadonlyReadErpSlipsResponse, PageErpWoReadonlyReadErpWoSqlData, PageErpWoReadonlyReadErpWoSqlResponse, PageErpWoReadonlyReadErpWoOptionsResponse, PageErpWoReadonlyReadErpWoLinesResponse, PageErpWoReadonlyReadErpWoDetailData, PageErpWoReadonlyReadErpWoDetailResponse, PageErpWoReadonlyReadErpWoMaterialsData, PageErpWoReadonlyReadErpWoMaterialsResponse, PageErpWoReadonlyReadErpWoData, PageErpWoReadonlyReadErpWoResponse, PageHrUserReportReadUserReportResponse, PageMesInspectionQueryReadInspectionLotData, PageMesInspectionQueryReadInspectionLotResponse, PageMesInspectionQueryReadInspectionFormsResponse, PageMesInspectionQueryReadInspectionSheetsData, PageMesInspectionQueryReadInspectionSheetsResponse, PageMesInspectionQueryReadInspectionMeasurementsData, PageMesInspectionQueryReadInspectionMeasurementsResponse, PageMesInspectionQueryReadInspectionParametersData, PageMesInspectionQueryReadInspectionParametersResponse, PageMesInspectionQueryReadInspectionSqlData, PageMesInspectionQueryReadInspectionSqlResponse, PageMesInspectionQueryExportInspectionMeasurementsData, PageMesInspectionQueryExportInspectionMeasurementsResponse, PageMesUserReportReadMesUserReportSqlData, PageMesUserReportReadMesUserReportSqlResponse, PageMesUserReportReadMesUserReportData, PageMesUserReportReadMesUserReportResponse, PageMesUserReportReadMesUserReportOptionsResponse, PageMesWoReportReadMesWoReportSqlData, PageMesWoReportReadMesWoReportSqlResponse, PageMesWoReportReadMesWoReportData, PageMesWoReportReadMesWoReportResponse, PageMesWoReportReadMesWoReportOptionsResponse, PageMesWorkReportReadMesWorkReportSqlData, PageMesWorkReportReadMesWorkReportSqlResponse, PageMesWorkReportReadMesWorkReportOptionsResponse, PageMesWorkReportExportMesWorkReportData, PageMesWorkReportExportMesWorkReportResponse, PageMesWorkReportReadMesWorkReportDetailsData, PageMesWorkReportReadMesWorkReportDetailsResponse, PageMesWorkReportReadMesWorkReportData, PageMesWorkReportReadMesWorkReportResponse, PageQaEdcParameterReadQaEdcParametersData, PageQaEdcParameterReadQaEdcParametersResponse, PageQaEdcParameterReadQaEdcParameterDetailData, PageQaEdcParameterReadQaEdcParameterDetailResponse, PageQaEdcParameterReadQaEdcParameterReferencesData, PageQaEdcParameterReadQaEdcParameterReferencesResponse, PageSystemMenusReadMenusData, PageSystemMenusReadMenusResponse, PageSystemMenusCreateMenuData, PageSystemMenusCreateMenuResponse, PageSystemMenusReadMenuData, PageSystemMenusReadMenuResponse, PageSystemMenusUpdateMenuData, PageSystemMenusUpdateMenuResponse, PageSystemMenusDeleteMenuData, PageSystemMenusDeleteMenuResponse, PageSystemRoleReportReadRoleReportResponse, PageSystemRolesReadRoleReportResponse, PageSystemRolesReadRoleMembersData, PageSystemRolesReadRoleMembersResponse, PageSystemRolesUpdateRoleMembersData, PageSystemRolesUpdateRoleMembersResponse, PageSystemRolesReadRoleMenusData, PageSystemRolesReadRoleMenusResponse, PageSystemRolesUpdateRoleMenusData, PageSystemRolesUpdateRoleMenusResponse, PageTodoReportReadTodoReportResponse, PageTodosReadTodosData, PageTodosReadTodosResponse, PageTodosCreateTodoData, PageTodosCreateTodoResponse, PageTodosReadTodoData, PageTodosReadTodoResponse, PageTodosUpdateTodoData, PageTodosUpdateTodoResponse, PageTodosDeleteTodoData, PageTodosDeleteTodoResponse, PrivateCreateUserData, PrivateCreateUserResponse, PublicBulletinsReadPublicBulletinsData, PublicBulletinsReadPublicBulletinsResponse, PublicBulletinsReadPublicBulletinData, PublicBulletinsReadPublicBulletinResponse, PublicBulletinsReadPublicBulletinAssetData, PublicBulletinsReadPublicBulletinAssetResponse, TestReadHelloResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse, WoTrackingSaveTrackingListData, WoTrackingSaveTrackingListResponse } from './types.gen';
+import type { BulletinsReadBulletinsData, BulletinsReadBulletinsResponse, BulletinsCreateBulletinData, BulletinsCreateBulletinResponse, BulletinsReadBulletinData, BulletinsReadBulletinResponse, BulletinsUpdateBulletinData, BulletinsUpdateBulletinResponse, BulletinsUploadBulletinAssetData, BulletinsUploadBulletinAssetResponse, HelloHelloWorldResponse, ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, MenusReadMyMenuTreeResponse, PageDatabaseMesDictionaryReadMesTablesData, PageDatabaseMesDictionaryReadMesTablesResponse, PageDatabaseMesDictionaryReadMesColumnsData, PageDatabaseMesDictionaryReadMesColumnsResponse, PageDatabaseTtDictionaryReadTtTablesData, PageDatabaseTtDictionaryReadTtTablesResponse, PageDatabaseTtDictionaryReadTtColumnsData, PageDatabaseTtDictionaryReadTtColumnsResponse, PageErpItemReadonlyItemSqlData, PageErpItemReadonlyItemSqlResponse, PageErpItemReadonlyReadItemsData, PageErpItemReadonlyReadItemsResponse, PageErpItemReadonlyReadItemDetailData, PageErpItemReadonlyReadItemDetailResponse, PageErpItemReadonlyItemOptionsResponse, PageErpItemReadonlyExportItemsData, PageErpItemReadonlyExportItemsResponse, PageErpMenuReadonlyReadErpMenuData, PageErpMenuReadonlyReadErpMenuResponse, PageErpSlipReadonlyReadErpSlipsResponse, PageErpWoReadonlyReadErpWoSqlData, PageErpWoReadonlyReadErpWoSqlResponse, PageErpWoReadonlyReadErpWoOptionsResponse, PageErpWoReadonlyReadErpWoLinesResponse, PageErpWoReadonlyReadErpWoDetailData, PageErpWoReadonlyReadErpWoDetailResponse, PageErpWoReadonlyReadErpWoMaterialsData, PageErpWoReadonlyReadErpWoMaterialsResponse, PageErpWoReadonlyReadErpWoData, PageErpWoReadonlyReadErpWoResponse, PageHrUserReportReadUserReportResponse, PageMesInspectionQueryReadInspectionLotData, PageMesInspectionQueryReadInspectionLotResponse, PageMesInspectionQueryReadInspectionFormsResponse, PageMesInspectionQueryReadInspectionSheetsData, PageMesInspectionQueryReadInspectionSheetsResponse, PageMesInspectionQueryReadInspectionPrintData, PageMesInspectionQueryReadInspectionPrintResponse, PageMesInspectionQueryReadInspectionMeasurementsData, PageMesInspectionQueryReadInspectionMeasurementsResponse, PageMesInspectionQueryReadInspectionParametersData, PageMesInspectionQueryReadInspectionParametersResponse, PageMesInspectionQueryReadInspectionSqlData, PageMesInspectionQueryReadInspectionSqlResponse, PageMesInspectionQueryExportInspectionMeasurementsData, PageMesInspectionQueryExportInspectionMeasurementsResponse, PageMesUserReportReadMesUserReportSqlData, PageMesUserReportReadMesUserReportSqlResponse, PageMesUserReportReadMesUserReportData, PageMesUserReportReadMesUserReportResponse, PageMesUserReportReadMesUserReportOptionsResponse, PageMesWoReportReadMesWoReportSqlData, PageMesWoReportReadMesWoReportSqlResponse, PageMesWoReportReadMesWoReportData, PageMesWoReportReadMesWoReportResponse, PageMesWoReportReadMesWoReportOptionsResponse, PageMesWorkReportReadMesWorkReportSqlData, PageMesWorkReportReadMesWorkReportSqlResponse, PageMesWorkReportReadMesWorkReportOptionsResponse, PageMesWorkReportExportMesWorkReportData, PageMesWorkReportExportMesWorkReportResponse, PageMesWorkReportReadMesWorkReportDetailsData, PageMesWorkReportReadMesWorkReportDetailsResponse, PageMesWorkReportReadMesWorkReportData, PageMesWorkReportReadMesWorkReportResponse, PageQaEdcGroupReadQaEdcGroupsData, PageQaEdcGroupReadQaEdcGroupsResponse, PageQaEdcGroupReadQaEdcGroupVersionsData, PageQaEdcGroupReadQaEdcGroupVersionsResponse, PageQaEdcGroupReadQaEdcGroupItemsData, PageQaEdcGroupReadQaEdcGroupItemsResponse, PageQaEdcParameterReadQaEdcParametersData, PageQaEdcParameterReadQaEdcParametersResponse, PageQaEdcParameterReadQaEdcParameterDetailData, PageQaEdcParameterReadQaEdcParameterDetailResponse, PageQaEdcParameterReadQaEdcParameterReferencesData, PageQaEdcParameterReadQaEdcParameterReferencesResponse, PageSystemMenusReadMenusData, PageSystemMenusReadMenusResponse, PageSystemMenusCreateMenuData, PageSystemMenusCreateMenuResponse, PageSystemMenusReadMenuData, PageSystemMenusReadMenuResponse, PageSystemMenusUpdateMenuData, PageSystemMenusUpdateMenuResponse, PageSystemMenusDeleteMenuData, PageSystemMenusDeleteMenuResponse, PageSystemRoleReportReadRoleReportResponse, PageSystemRolesReadRoleReportResponse, PageSystemRolesReadRoleMembersData, PageSystemRolesReadRoleMembersResponse, PageSystemRolesUpdateRoleMembersData, PageSystemRolesUpdateRoleMembersResponse, PageSystemRolesReadRoleMenusData, PageSystemRolesReadRoleMenusResponse, PageSystemRolesUpdateRoleMenusData, PageSystemRolesUpdateRoleMenusResponse, PageTodoReportReadTodoReportResponse, PageTodosReadTodosData, PageTodosReadTodosResponse, PageTodosCreateTodoData, PageTodosCreateTodoResponse, PageTodosReadTodoData, PageTodosReadTodoResponse, PageTodosUpdateTodoData, PageTodosUpdateTodoResponse, PageTodosDeleteTodoData, PageTodosDeleteTodoResponse, PrivateCreateUserData, PrivateCreateUserResponse, PublicBulletinsReadPublicBulletinsData, PublicBulletinsReadPublicBulletinsResponse, PublicBulletinsReadPublicBulletinData, PublicBulletinsReadPublicBulletinResponse, PublicBulletinsReadPublicBulletinAssetData, PublicBulletinsReadPublicBulletinAssetResponse, TestReadHelloResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse, WoTrackingSaveTrackingListData, WoTrackingSaveTrackingListResponse } from './types.gen';
 
 export class BulletinsService {
     /**
@@ -33,7 +33,7 @@ export class BulletinsService {
             }
         });
     }
-
+    
     /**
      * Createbulletin
      * @param data The data for the request.
@@ -52,7 +52,7 @@ export class BulletinsService {
             }
         });
     }
-
+    
     /**
      * Readbulletin
      * @param data The data for the request.
@@ -72,7 +72,7 @@ export class BulletinsService {
             }
         });
     }
-
+    
     /**
      * Updatebulletin
      * @param data The data for the request.
@@ -95,7 +95,7 @@ export class BulletinsService {
             }
         });
     }
-
+    
     /**
      * Uploadbulletinasset
      * @param data The data for the request.
@@ -157,7 +157,7 @@ export class ItemsService {
             }
         });
     }
-
+    
     /**
      * Create Item
      * Create new item.
@@ -177,7 +177,7 @@ export class ItemsService {
             }
         });
     }
-
+    
     /**
      * Read Item
      * Get item by ID.
@@ -198,7 +198,7 @@ export class ItemsService {
             }
         });
     }
-
+    
     /**
      * Update Item
      * Update an item.
@@ -222,7 +222,7 @@ export class ItemsService {
             }
         });
     }
-
+    
     /**
      * Delete Item
      * Delete an item.
@@ -265,7 +265,7 @@ export class LoginService {
             }
         });
     }
-
+    
     /**
      * Test Token
      * Test access token
@@ -278,7 +278,7 @@ export class LoginService {
             url: '/api/v1/login/test-token'
         });
     }
-
+    
     /**
      * Recover Password
      * Password Recovery
@@ -299,7 +299,7 @@ export class LoginService {
             }
         });
     }
-
+    
     /**
      * Reset Password
      * Reset password
@@ -319,7 +319,7 @@ export class LoginService {
             }
         });
     }
-
+    
     /**
      * Recover Password Html Content
      * HTML Content for Password Recovery
@@ -376,7 +376,7 @@ export class PageDatabaseMesDictionaryService {
             }
         });
     }
-
+    
     /**
      * Readmescolumns
      * @param data The data for the request.
@@ -422,7 +422,7 @@ export class PageDatabaseTtDictionaryService {
             }
         });
     }
-
+    
     /**
      * Readttcolumns
      * @param data The data for the request.
@@ -484,7 +484,7 @@ export class PageErpItemReadonlyService {
             }
         });
     }
-
+    
     /**
      * Read Items
      * @param data The data for the request.
@@ -524,7 +524,7 @@ export class PageErpItemReadonlyService {
             }
         });
     }
-
+    
     /**
      * Read Item Detail
      * @param data The data for the request.
@@ -544,7 +544,7 @@ export class PageErpItemReadonlyService {
             }
         });
     }
-
+    
     /**
      * Item Options
      * @returns ItemOptions Successful Response
@@ -556,7 +556,7 @@ export class PageErpItemReadonlyService {
             url: '/api/v1/page/erp/item-readonly/report/options'
         });
     }
-
+    
     /**
      * Export Items
      * @param data The data for the request.
@@ -688,7 +688,7 @@ export class PageErpWoReadonlyService {
             }
         });
     }
-
+    
     /**
      * Readerpwooptions
      * @returns ErpWoOptions Successful Response
@@ -700,7 +700,7 @@ export class PageErpWoReadonlyService {
             url: '/api/v1/page/erp_wo-readonly/report/options'
         });
     }
-
+    
     /**
      * Readerpwolines
      * @returns ErpWoOption Successful Response
@@ -712,7 +712,7 @@ export class PageErpWoReadonlyService {
             url: '/api/v1/page/erp_wo-readonly/report/lines'
         });
     }
-
+    
     /**
      * Readerpwodetail
      * @param data The data for the request.
@@ -732,7 +732,7 @@ export class PageErpWoReadonlyService {
             }
         });
     }
-
+    
     /**
      * Readerpwomaterials
      * @param data The data for the request.
@@ -752,7 +752,7 @@ export class PageErpWoReadonlyService {
             }
         });
     }
-
+    
     /**
      * Readerpwo
      * @param data The data for the request.
@@ -832,7 +832,7 @@ export class PageMesInspectionQueryService {
             }
         });
     }
-
+    
     /**
      * Readinspectionforms
      * @returns InspectionForms Successful Response
@@ -844,7 +844,7 @@ export class PageMesInspectionQueryService {
             url: '/api/v1/page/mes_inspection-query/report/forms'
         });
     }
-
+    
     /**
      * Readinspectionsheets
      * @param data The data for the request.
@@ -872,7 +872,35 @@ export class PageMesInspectionQueryService {
             }
         });
     }
-
+    
+    /**
+     * Readinspectionprint
+     * @param data The data for the request.
+     * @param data.lot
+     * @param data.inspSid
+     * @param data.qcNo
+     * @param data.skip
+     * @param data.limit
+     * @returns InspectionPrint Successful Response
+     * @throws ApiError
+     */
+    public static readInspectionPrint(data: PageMesInspectionQueryReadInspectionPrintData): CancelablePromise<PageMesInspectionQueryReadInspectionPrintResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/page/mes_inspection-query/report/print',
+            query: {
+                lot: data.lot,
+                insp_sid: data.inspSid,
+                qc_no: data.qcNo,
+                skip: data.skip,
+                limit: data.limit
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
     /**
      * Readinspectionmeasurements
      * @param data The data for the request.
@@ -900,7 +928,7 @@ export class PageMesInspectionQueryService {
             }
         });
     }
-
+    
     /**
      * Readinspectionparameters
      * @param data The data for the request.
@@ -928,7 +956,7 @@ export class PageMesInspectionQueryService {
             }
         });
     }
-
+    
     /**
      * Readinspectionsql
      * @param data The data for the request.
@@ -956,7 +984,7 @@ export class PageMesInspectionQueryService {
             }
         });
     }
-
+    
     /**
      * Exportinspectionmeasurements
      * @param data The data for the request.
@@ -1014,7 +1042,7 @@ export class PageMesUserReportService {
             }
         });
     }
-
+    
     /**
      * Readmesuserreport
      * @param data The data for the request.
@@ -1042,7 +1070,7 @@ export class PageMesUserReportService {
             }
         });
     }
-
+    
     /**
      * Readmesuserreportoptions
      * @returns MesUserReportOptions Successful Response
@@ -1086,7 +1114,7 @@ export class PageMesWoReportService {
             }
         });
     }
-
+    
     /**
      * Readmesworeport
      * @param data The data for the request.
@@ -1116,7 +1144,7 @@ export class PageMesWoReportService {
             }
         });
     }
-
+    
     /**
      * Readmesworeportoptions
      * @returns MesWoReportOptions Successful Response
@@ -1172,7 +1200,7 @@ export class PageMesWorkReportService {
             }
         });
     }
-
+    
     /**
      * Readmesworkreportoptions
      * @returns MesWorkReportOptions Successful Response
@@ -1184,7 +1212,7 @@ export class PageMesWorkReportService {
             url: '/api/v1/page/mes_work-report/report/options'
         });
     }
-
+    
     /**
      * Exportmesworkreport
      * @param data The data for the request.
@@ -1226,7 +1254,7 @@ export class PageMesWorkReportService {
             }
         });
     }
-
+    
     /**
      * Readmesworkreportdetails
      * @param data The data for the request.
@@ -1246,7 +1274,7 @@ export class PageMesWorkReportService {
             }
         });
     }
-
+    
     /**
      * Readmesworkreport
      * @param data The data for the request.
@@ -1290,6 +1318,78 @@ export class PageMesWorkReportService {
     }
 }
 
+export class PageQaEdcGroupService {
+    /**
+     * Readqaedcgroups
+     * @param data The data for the request.
+     * @param data.edcNo
+     * @param data.edcName
+     * @param data.edcTypes
+     * @param data.noTypes
+     * @param data.parameters
+     * @returns QaEdcGroupResponse Successful Response
+     * @throws ApiError
+     */
+    public static readQaEdcGroups(data: PageQaEdcGroupReadQaEdcGroupsData = {}): CancelablePromise<PageQaEdcGroupReadQaEdcGroupsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/page/qa/edc_group/report/',
+            query: {
+                edc_no: data.edcNo,
+                edc_name: data.edcName,
+                edc_types: data.edcTypes,
+                no_types: data.noTypes,
+                parameters: data.parameters
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Readqaedcgroupversions
+     * @param data The data for the request.
+     * @param data.groupId
+     * @returns QaEdcGroupVersions Successful Response
+     * @throws ApiError
+     */
+    public static readQaEdcGroupVersions(data: PageQaEdcGroupReadQaEdcGroupVersionsData): CancelablePromise<PageQaEdcGroupReadQaEdcGroupVersionsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/page/qa/edc_group/report/{group_id}/versions',
+            path: {
+                group_id: data.groupId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Readqaedcgroupitems
+     * @param data The data for the request.
+     * @param data.groupId
+     * @param data.versionId
+     * @returns QaEdcGroupItems Successful Response
+     * @throws ApiError
+     */
+    public static readQaEdcGroupItems(data: PageQaEdcGroupReadQaEdcGroupItemsData): CancelablePromise<PageQaEdcGroupReadQaEdcGroupItemsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/page/qa/edc_group/report/{group_id}/versions/{version_id}/items',
+            path: {
+                group_id: data.groupId,
+                version_id: data.versionId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
 export class PageQaEdcParameterService {
     /**
      * Readqaedcparameters
@@ -1318,7 +1418,7 @@ export class PageQaEdcParameterService {
             }
         });
     }
-
+    
     /**
      * Readqaedcparameterdetail
      * @param data The data for the request.
@@ -1338,7 +1438,7 @@ export class PageQaEdcParameterService {
             }
         });
     }
-
+    
     /**
      * Readqaedcparameterreferences
      * @param data The data for the request.
@@ -1386,7 +1486,7 @@ export class PageSystemMenusService {
             }
         });
     }
-
+    
     /**
      * Create Menu
      * @param data The data for the request.
@@ -1405,7 +1505,7 @@ export class PageSystemMenusService {
             }
         });
     }
-
+    
     /**
      * Read Menu
      * @param data The data for the request.
@@ -1425,7 +1525,7 @@ export class PageSystemMenusService {
             }
         });
     }
-
+    
     /**
      * Update Menu
      * @param data The data for the request.
@@ -1448,7 +1548,7 @@ export class PageSystemMenusService {
             }
         });
     }
-
+    
     /**
      * Delete Menu
      * @param data The data for the request.
@@ -1496,7 +1596,7 @@ export class PageSystemRolesService {
             url: '/api/v1/page/system/roles/report/'
         });
     }
-
+    
     /**
      * Readrolemembers
      * @param data The data for the request.
@@ -1516,7 +1616,7 @@ export class PageSystemRolesService {
             }
         });
     }
-
+    
     /**
      * Updaterolemembers
      * @param data The data for the request.
@@ -1539,7 +1639,7 @@ export class PageSystemRolesService {
             }
         });
     }
-
+    
     /**
      * Readrolemenus
      * @param data The data for the request.
@@ -1559,7 +1659,7 @@ export class PageSystemRolesService {
             }
         });
     }
-
+    
     /**
      * Updaterolemenus
      * @param data The data for the request.
@@ -1621,7 +1721,7 @@ export class PageTodosService {
             }
         });
     }
-
+    
     /**
      * Create Todo
      * Create new todo.
@@ -1641,7 +1741,7 @@ export class PageTodosService {
             }
         });
     }
-
+    
     /**
      * Read Todo
      * Get todo by ID.
@@ -1662,7 +1762,7 @@ export class PageTodosService {
             }
         });
     }
-
+    
     /**
      * Update Todo
      * Update a todo.
@@ -1686,7 +1786,7 @@ export class PageTodosService {
             }
         });
     }
-
+    
     /**
      * Delete Todo
      * Delete a todo.
@@ -1755,7 +1855,7 @@ export class PublicBulletinsService {
             }
         });
     }
-
+    
     /**
      * Readpublicbulletin
      * @param data The data for the request.
@@ -1775,7 +1875,7 @@ export class PublicBulletinsService {
             }
         });
     }
-
+    
     /**
      * Readpublicbulletinasset
      * @param data The data for the request.
@@ -1834,7 +1934,7 @@ export class UsersService {
             }
         });
     }
-
+    
     /**
      * Create User
      * Create new user.
@@ -1854,7 +1954,7 @@ export class UsersService {
             }
         });
     }
-
+    
     /**
      * Read User Me
      * Get current user.
@@ -1867,7 +1967,7 @@ export class UsersService {
             url: '/api/v1/users/me'
         });
     }
-
+    
     /**
      * Delete User Me
      * Delete own user.
@@ -1880,7 +1980,7 @@ export class UsersService {
             url: '/api/v1/users/me'
         });
     }
-
+    
     /**
      * Update User Me
      * Update own user.
@@ -1900,7 +2000,7 @@ export class UsersService {
             }
         });
     }
-
+    
     /**
      * Update Password Me
      * Update own password.
@@ -1920,7 +2020,7 @@ export class UsersService {
             }
         });
     }
-
+    
     /**
      * Register User
      * Create new user without the need to be logged in.
@@ -1940,7 +2040,7 @@ export class UsersService {
             }
         });
     }
-
+    
     /**
      * Read User By Id
      * Get a specific user by id.
@@ -1961,7 +2061,7 @@ export class UsersService {
             }
         });
     }
-
+    
     /**
      * Update User
      * Update a user.
@@ -1985,7 +2085,7 @@ export class UsersService {
             }
         });
     }
-
+    
     /**
      * Delete User
      * Delete a user.
@@ -2029,7 +2129,7 @@ export class UtilsService {
             }
         });
     }
-
+    
     /**
      * Health Check
      * @returns boolean Successful Response

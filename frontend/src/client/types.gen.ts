@@ -273,6 +273,28 @@ export type InspectionPage = {
     limit: number;
 };
 
+export type InspectionPrint = {
+    lot: string;
+    insp_no: string;
+    insp_name: string;
+    partno: string;
+    part_name: string;
+    specification: string;
+    version: string;
+    effective_date: string;
+    packaging_date: string;
+    expiry_label: string;
+    expiry_date: string;
+    document_no: string;
+    reviewer: string;
+    review_date: string;
+    total: string;
+    unit: string;
+    items: Array<PrintItem>;
+    sheets: Array<PrintSheet>;
+    warnings?: Array<(string)>;
+};
+
 export type InspectionSql = {
     sheets: string;
     measurements?: (string | null);
@@ -699,11 +721,77 @@ export type NewPassword = {
     new_password: string;
 };
 
+export type PrintItem = {
+    no: string;
+    name: string;
+};
+
+export type PrintSheet = {
+    qc_no: string;
+    inspector: string;
+    inspection_date: string;
+    values: {
+        [key: string]: (string);
+    };
+    quantity: string;
+    unit: string;
+    nonconformity: string;
+};
+
 export type PrivateUserCreate = {
     email: string;
     password: string;
     full_name: string;
     is_verified?: boolean;
+};
+
+export type QaEdcGroupItem = {
+    edc_ver_para_sid: string;
+    item_seq: (string | null);
+    para_no: string;
+    parameter: string;
+    datatype: string;
+    must_input: (string | null);
+    tl: (string | null);
+    usl: (string | null);
+    ucl: (string | null);
+    lcl: (string | null);
+    lsl: (string | null);
+};
+
+export type QaEdcGroupItems = {
+    data: Array<QaEdcGroupItem>;
+    count: number;
+};
+
+export type QaEdcGroupResponse = {
+    data: Array<QaEdcGroupRow>;
+    count: number;
+};
+
+export type QaEdcGroupRow = {
+    edc_sid: string;
+    edc_no: string;
+    edc_name: string;
+    default_version: (string | null);
+    max_version: string;
+    version_state: (string | null);
+    parameter_count: number;
+    version_description: (string | null);
+};
+
+export type QaEdcGroupVersion = {
+    edc_ver_sid: string;
+    version: string;
+    version_state: string;
+    is_default: boolean;
+    description: (string | null);
+};
+
+export type QaEdcGroupVersions = {
+    edc_no: string;
+    edc_name: string;
+    data: Array<QaEdcGroupVersion>;
 };
 
 export type QaEdcParameterDetail = {
@@ -1305,6 +1393,16 @@ export type PageMesInspectionQueryReadInspectionSheetsData = {
 
 export type PageMesInspectionQueryReadInspectionSheetsResponse = (InspectionPage);
 
+export type PageMesInspectionQueryReadInspectionPrintData = {
+    inspSid: string;
+    limit?: number;
+    lot: string;
+    qcNo?: (string | null);
+    skip?: number;
+};
+
+export type PageMesInspectionQueryReadInspectionPrintResponse = (InspectionPrint);
+
 export type PageMesInspectionQueryReadInspectionMeasurementsData = {
     inspSid: string;
     limit?: number;
@@ -1449,6 +1547,29 @@ export type PageMesWorkReportReadMesWorkReportData = {
 };
 
 export type PageMesWorkReportReadMesWorkReportResponse = (MesWorkReportResponse);
+
+export type PageQaEdcGroupReadQaEdcGroupsData = {
+    edcName?: string;
+    edcNo?: string;
+    edcTypes?: Array<('EDC' | 'IPQC' | 'PQC' | 'IQC')>;
+    noTypes?: boolean;
+    parameters?: string;
+};
+
+export type PageQaEdcGroupReadQaEdcGroupsResponse = (QaEdcGroupResponse);
+
+export type PageQaEdcGroupReadQaEdcGroupVersionsData = {
+    groupId: string;
+};
+
+export type PageQaEdcGroupReadQaEdcGroupVersionsResponse = (QaEdcGroupVersions);
+
+export type PageQaEdcGroupReadQaEdcGroupItemsData = {
+    groupId: string;
+    versionId: string;
+};
+
+export type PageQaEdcGroupReadQaEdcGroupItemsResponse = (QaEdcGroupItems);
 
 export type PageQaEdcParameterReadQaEdcParametersData = {
     datatypes?: Array<('S' | 'N' | 'B')>;

@@ -27,6 +27,8 @@ import {
   type QaEdcParameterListRow,
 } from "@/client"
 import { PageHeader } from "@/components/Common/PageHeader"
+import { StandardTablePagination } from "@/components/Common/StandardTablePagination"
+import "@/components/Common/standard-table.css"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import useCustomToast from "@/hooks/useCustomToast"
@@ -605,47 +607,8 @@ export function QaEdcParameter() {
         </table>
       </div>
       {config.enablePagination && (
-        <div className="flex flex-wrap items-center justify-end gap-3 text-xs">
-          <label>
-            每頁{" "}
-            <select
-              aria-label="每頁筆數"
-              value={pagination.pageSize}
-              onChange={(event) =>
-                table.setPageSize(Number(event.target.value))
-              }
-              className="rounded border bg-background px-2 py-1"
-            >
-              {[25, 50, 100].map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>{" "}
-            筆
-          </label>
-          <span>
-            第 {pagination.pageIndex + 1} / {Math.max(1, table.getPageCount())}{" "}
-            頁
-          </span>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={!table.getCanPreviousPage() || report.isPending}
-            onClick={() => table.previousPage()}
-          >
-            上一頁
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={!table.getCanNextPage() || report.isPending}
-            onClick={() => table.nextPage()}
-          >
-            下一頁
-          </Button>
+        <div className="standard-table-compact">
+          <StandardTablePagination table={table} total={resultCount} />
         </div>
       )}
     </div>

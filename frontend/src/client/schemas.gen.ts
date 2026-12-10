@@ -1937,6 +1937,99 @@ export const InspectionPageSchema = {
     title: 'InspectionPage'
 } as const;
 
+export const InspectionPrintSchema = {
+    properties: {
+        lot: {
+            type: 'string',
+            title: 'Lot'
+        },
+        insp_no: {
+            type: 'string',
+            title: 'Insp No'
+        },
+        insp_name: {
+            type: 'string',
+            title: 'Insp Name'
+        },
+        partno: {
+            type: 'string',
+            title: 'Partno'
+        },
+        part_name: {
+            type: 'string',
+            title: 'Part Name'
+        },
+        specification: {
+            type: 'string',
+            title: 'Specification'
+        },
+        version: {
+            type: 'string',
+            title: 'Version'
+        },
+        effective_date: {
+            type: 'string',
+            title: 'Effective Date'
+        },
+        packaging_date: {
+            type: 'string',
+            title: 'Packaging Date'
+        },
+        expiry_label: {
+            type: 'string',
+            title: 'Expiry Label'
+        },
+        expiry_date: {
+            type: 'string',
+            title: 'Expiry Date'
+        },
+        document_no: {
+            type: 'string',
+            title: 'Document No'
+        },
+        reviewer: {
+            type: 'string',
+            title: 'Reviewer'
+        },
+        review_date: {
+            type: 'string',
+            title: 'Review Date'
+        },
+        total: {
+            type: 'string',
+            title: 'Total'
+        },
+        unit: {
+            type: 'string',
+            title: 'Unit'
+        },
+        items: {
+            items: {
+                '$ref': '#/components/schemas/PrintItem'
+            },
+            type: 'array',
+            title: 'Items'
+        },
+        sheets: {
+            items: {
+                '$ref': '#/components/schemas/PrintSheet'
+            },
+            type: 'array',
+            title: 'Sheets'
+        },
+        warnings: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Warnings'
+        }
+    },
+    type: 'object',
+    required: ['lot', 'insp_no', 'insp_name', 'partno', 'part_name', 'specification', 'version', 'effective_date', 'packaging_date', 'expiry_label', 'expiry_date', 'document_no', 'reviewer', 'review_date', 'total', 'unit', 'items', 'sheets'],
+    title: 'InspectionPrint'
+} as const;
+
 export const InspectionSqlSchema = {
     properties: {
         sheets: {
@@ -4803,6 +4896,61 @@ export const NewPasswordSchema = {
     title: 'NewPassword'
 } as const;
 
+export const PrintItemSchema = {
+    properties: {
+        no: {
+            type: 'string',
+            title: 'No'
+        },
+        name: {
+            type: 'string',
+            title: 'Name'
+        }
+    },
+    type: 'object',
+    required: ['no', 'name'],
+    title: 'PrintItem'
+} as const;
+
+export const PrintSheetSchema = {
+    properties: {
+        qc_no: {
+            type: 'string',
+            title: 'Qc No'
+        },
+        inspector: {
+            type: 'string',
+            title: 'Inspector'
+        },
+        inspection_date: {
+            type: 'string',
+            title: 'Inspection Date'
+        },
+        values: {
+            additionalProperties: {
+                type: 'string'
+            },
+            type: 'object',
+            title: 'Values'
+        },
+        quantity: {
+            type: 'string',
+            title: 'Quantity'
+        },
+        unit: {
+            type: 'string',
+            title: 'Unit'
+        },
+        nonconformity: {
+            type: 'string',
+            title: 'Nonconformity'
+        }
+    },
+    type: 'object',
+    required: ['qc_no', 'inspector', 'inspection_date', 'values', 'quantity', 'unit', 'nonconformity'],
+    title: 'PrintSheet'
+} as const;
+
 export const PrivateUserCreateSchema = {
     properties: {
         email: {
@@ -4826,6 +4974,272 @@ export const PrivateUserCreateSchema = {
     type: 'object',
     required: ['email', 'password', 'full_name'],
     title: 'PrivateUserCreate'
+} as const;
+
+export const QaEdcGroupItemSchema = {
+    properties: {
+        edc_ver_para_sid: {
+            type: 'string',
+            title: 'Edc Ver Para Sid'
+        },
+        item_seq: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Item Seq'
+        },
+        para_no: {
+            type: 'string',
+            title: 'Para No'
+        },
+        parameter: {
+            type: 'string',
+            title: 'Parameter'
+        },
+        datatype: {
+            type: 'string',
+            title: 'Datatype'
+        },
+        must_input: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Must Input'
+        },
+        tl: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Tl'
+        },
+        usl: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Usl'
+        },
+        ucl: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Ucl'
+        },
+        lcl: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Lcl'
+        },
+        lsl: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Lsl'
+        }
+    },
+    type: 'object',
+    required: ['edc_ver_para_sid', 'item_seq', 'para_no', 'parameter', 'datatype', 'must_input', 'tl', 'usl', 'ucl', 'lcl', 'lsl'],
+    title: 'QaEdcGroupItem'
+} as const;
+
+export const QaEdcGroupItemsSchema = {
+    properties: {
+        data: {
+            items: {
+                '$ref': '#/components/schemas/QaEdcGroupItem'
+            },
+            type: 'array',
+            title: 'Data'
+        },
+        count: {
+            type: 'integer',
+            title: 'Count'
+        }
+    },
+    type: 'object',
+    required: ['data', 'count'],
+    title: 'QaEdcGroupItems'
+} as const;
+
+export const QaEdcGroupResponseSchema = {
+    properties: {
+        data: {
+            items: {
+                '$ref': '#/components/schemas/QaEdcGroupRow'
+            },
+            type: 'array',
+            title: 'Data'
+        },
+        count: {
+            type: 'integer',
+            title: 'Count'
+        }
+    },
+    type: 'object',
+    required: ['data', 'count'],
+    title: 'QaEdcGroupResponse'
+} as const;
+
+export const QaEdcGroupRowSchema = {
+    properties: {
+        edc_sid: {
+            type: 'string',
+            title: 'Edc Sid'
+        },
+        edc_no: {
+            type: 'string',
+            title: 'Edc No'
+        },
+        edc_name: {
+            type: 'string',
+            title: 'Edc Name'
+        },
+        default_version: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Default Version'
+        },
+        max_version: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Max Version'
+        },
+        version_state: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Version State'
+        },
+        parameter_count: {
+            type: 'integer',
+            title: 'Parameter Count'
+        },
+        version_description: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Version Description'
+        }
+    },
+    type: 'object',
+    required: ['edc_sid', 'edc_no', 'edc_name', 'default_version', 'max_version', 'version_state', 'parameter_count', 'version_description'],
+    title: 'QaEdcGroupRow'
+} as const;
+
+export const QaEdcGroupVersionSchema = {
+    properties: {
+        edc_ver_sid: {
+            type: 'string',
+            title: 'Edc Ver Sid'
+        },
+        version: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Version'
+        },
+        version_state: {
+            type: 'string',
+            title: 'Version State'
+        },
+        is_default: {
+            type: 'boolean',
+            title: 'Is Default'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description'
+        }
+    },
+    type: 'object',
+    required: ['edc_ver_sid', 'version', 'version_state', 'is_default', 'description'],
+    title: 'QaEdcGroupVersion'
+} as const;
+
+export const QaEdcGroupVersionsSchema = {
+    properties: {
+        edc_no: {
+            type: 'string',
+            title: 'Edc No'
+        },
+        edc_name: {
+            type: 'string',
+            title: 'Edc Name'
+        },
+        data: {
+            items: {
+                '$ref': '#/components/schemas/QaEdcGroupVersion'
+            },
+            type: 'array',
+            title: 'Data'
+        }
+    },
+    type: 'object',
+    required: ['edc_no', 'edc_name', 'data'],
+    title: 'QaEdcGroupVersions'
 } as const;
 
 export const QaEdcParameterDetailSchema = {
