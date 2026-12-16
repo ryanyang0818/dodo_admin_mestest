@@ -5641,6 +5641,368 @@ export const QaEdcParameterResponseSchema = {
     title: 'QaEdcParameterResponse'
 } as const;
 
+export const QaInspectionReportSchema = {
+    properties: {
+        data: {
+            items: {
+                '$ref': '#/components/schemas/QaInspectionRow'
+            },
+            type: 'array',
+            title: 'Data'
+        }
+    },
+    type: 'object',
+    required: ['data'],
+    title: 'QaInspectionReport'
+} as const;
+
+export const QaInspectionRowSchema = {
+    properties: {
+        inspection: {
+            type: 'string',
+            title: 'Inspection'
+        },
+        insp_no: {
+            type: 'string',
+            title: 'Insp No'
+        },
+        insp_name: {
+            type: 'string',
+            title: 'Insp Name'
+        },
+        lot: {
+            type: 'string',
+            title: 'Lot'
+        },
+        partno: {
+            type: 'string',
+            title: 'Partno'
+        },
+        wo: {
+            type: 'string',
+            title: 'Wo'
+        },
+        sheet_count: {
+            type: 'integer',
+            title: 'Sheet Count'
+        },
+        verdict: {
+            type: 'string',
+            title: 'Verdict'
+        },
+        inv_desc: {
+            type: 'string',
+            title: 'Inv Desc'
+        },
+        inspector: {
+            type: 'string',
+            title: 'Inspector'
+        },
+        inspection_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Inspection Date'
+        },
+        sheets: {
+            items: {
+                '$ref': '#/components/schemas/QaSheetRef'
+            },
+            type: 'array',
+            title: 'Sheets'
+        }
+    },
+    type: 'object',
+    required: ['inspection', 'insp_no', 'insp_name', 'lot', 'partno', 'wo', 'sheet_count', 'verdict', 'inv_desc', 'inspector', 'inspection_date', 'sheets'],
+    title: 'QaInspectionRow'
+} as const;
+
+export const QaInspectorSchema = {
+    properties: {
+        account: {
+            type: 'string',
+            title: 'Account'
+        },
+        name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name'
+        }
+    },
+    type: 'object',
+    required: ['account', 'name'],
+    title: 'QaInspector'
+} as const;
+
+export const QaMeasurementSchema = {
+    properties: {
+        datatype: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Datatype'
+        },
+        item_seq: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Item Seq'
+        },
+        item_no: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Item No'
+        },
+        item_name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Item Name'
+        },
+        qc_seq: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Qc Seq'
+        },
+        qc_data: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Qc Data'
+        }
+    },
+    type: 'object',
+    required: ['datatype', 'item_seq', 'item_no', 'item_name', 'qc_seq', 'qc_data'],
+    title: 'QaMeasurement'
+} as const;
+
+export const QaSheetDetailSchema = {
+    properties: {
+        route: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Route'
+        },
+        route_version: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Route Version'
+        },
+        quantity: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Quantity'
+        },
+        reviewer: {
+            type: 'string',
+            title: 'Reviewer'
+        },
+        judge: {
+            type: 'string',
+            title: 'Judge'
+        },
+        review_desc: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Review Desc'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description'
+        },
+        inspection_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Inspection Date'
+        },
+        qc_no: {
+            type: 'string',
+            title: 'Qc No'
+        },
+        inspector: {
+            type: 'string',
+            title: 'Inspector'
+        },
+        created: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Created'
+        },
+        reviewed: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Reviewed'
+        },
+        judged: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Judged'
+        },
+        verdict: {
+            type: 'string',
+            title: 'Verdict'
+        },
+        inv_desc: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Inv Desc'
+        },
+        wo: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Wo'
+        },
+        lots: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Lots'
+        },
+        measurements: {
+            items: {
+                '$ref': '#/components/schemas/QaMeasurement'
+            },
+            type: 'array',
+            title: 'Measurements'
+        }
+    },
+    type: 'object',
+    required: ['route', 'route_version', 'quantity', 'reviewer', 'judge', 'review_desc', 'description', 'inspection_date', 'qc_no', 'inspector', 'created', 'reviewed', 'judged', 'verdict', 'inv_desc', 'wo', 'lots', 'measurements'],
+    title: 'QaSheetDetail'
+} as const;
+
+export const QaSheetRefSchema = {
+    properties: {
+        link_id: {
+            type: 'string',
+            title: 'Link Id'
+        },
+        qc_no: {
+            type: 'string',
+            title: 'Qc No'
+        }
+    },
+    type: 'object',
+    required: ['link_id', 'qc_no'],
+    title: 'QaSheetRef'
+} as const;
+
 export const RoleMemberCandidateSchema = {
     properties: {
         id: {

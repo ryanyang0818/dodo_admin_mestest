@@ -1,0 +1,48 @@
+.qa-inspection-scroll {
+  container-type: inline-size;
+  overscroll-behavior: contain;
+}
+.qa-inspection-scroll :is(th, td) {
+  padding: 0.65rem 0.55rem;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--background);
+}
+.qa-inspection-scroll th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--muted);
+  font-weight: 600;
+}
+.qa-inspection-scroll tbody tr {
+  cursor: pointer;
+}
+.qa-inspection-scroll tr:is(:hover, [data-selected="true"]) td {
+  background: var(--accent);
+}
+/* 小視窗保留捲動空間，避免凍結區覆蓋整個表格。 */
+@container (min-width: 560px) {
+  .qa-inspection-scroll tr > :nth-child(-n + 4) {
+    position: sticky;
+    z-index: 1;
+  }
+  .qa-inspection-scroll tr > th:nth-child(-n + 4) {
+    z-index: 3;
+  }
+  .qa-inspection-scroll tr > :first-child {
+    left: 0;
+  }
+  .qa-inspection-scroll tr > :nth-child(2) {
+    left: 136px;
+  }
+  .qa-inspection-scroll tr > :nth-child(3) {
+    left: 230px;
+  }
+  .qa-inspection-scroll tr > :nth-child(4) {
+    left: 336px;
+    box-shadow: 4px 0 6px -3px rgb(0 0 0 / 25%);
+  }
+}

@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.routes import (
     dev_switch_user,
     qa_edc_group,
+    qa_inspection_query,
     qa_edc_parameter,
     erp_item_readonly,
     bulletins,
@@ -35,6 +36,7 @@ from app.core.config import settings
 api_router = APIRouter()
 api_router.include_router(dev_switch_user.router)
 api_router.include_router(qa_edc_group.router)
+api_router.include_router(qa_inspection_query.router)
 api_router.include_router(qa_edc_parameter.router)
 api_router.include_router(wo_tracking.router)
 api_router.include_router(erp_item_readonly.router)

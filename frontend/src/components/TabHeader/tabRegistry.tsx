@@ -1,3 +1,4 @@
+import { QaInspectionQuery } from "@/components/QaInspectionQuery/QaInspectionQuery"
 import type { ComponentType } from "react"
 import { QaEdcGroup } from "@/components/QaEdcGroup/QaEdcGroup"
 import { QaEdcParameter } from "@/components/QaEdcParameter/QaEdcParameter"
@@ -33,6 +34,7 @@ type TabDefinition = {
 
 // 頁籤種類對照表：Menu API key → 前端內容元件。
 export const tabRegistry: Record<TabKey, TabDefinition> = {
+  "qa.inspection_query": { component: QaInspectionQuery },
   "qa.edc_group": { component: QaEdcGroup },
   "qa.edc_parameter": { component: QaEdcParameter },
   "erp.item-readonly": { component: ErpItemReadonly },

@@ -854,6 +854,65 @@ export type QaEdcParameterResponse = {
     count: number;
 };
 
+export type QaInspectionReport = {
+    data: Array<QaInspectionRow>;
+};
+
+export type QaInspectionRow = {
+    inspection: string;
+    insp_no: string;
+    insp_name: string;
+    lot: string;
+    partno: string;
+    wo: string;
+    sheet_count: number;
+    verdict: string;
+    inv_desc: string;
+    inspector: string;
+    inspection_date: (string | null);
+    sheets: Array<QaSheetRef>;
+};
+
+export type QaInspector = {
+    account: string;
+    name: (string | null);
+};
+
+export type QaMeasurement = {
+    datatype: (string | null);
+    item_seq: (number | null);
+    item_no: (string | null);
+    item_name: (string | null);
+    qc_seq: (number | null);
+    qc_data: (string | null);
+};
+
+export type QaSheetDetail = {
+    route: (string | null);
+    route_version: (string | null);
+    quantity: (string | null);
+    reviewer: string;
+    judge: string;
+    review_desc: (string | null);
+    description: (string | null);
+    inspection_date: (string | null);
+    qc_no: string;
+    inspector: string;
+    created: (string | null);
+    reviewed: (string | null);
+    judged: (string | null);
+    verdict: string;
+    inv_desc: (string | null);
+    wo: (string | null);
+    lots: Array<(string)>;
+    measurements: Array<QaMeasurement>;
+};
+
+export type QaSheetRef = {
+    link_id: string;
+    qc_no: string;
+};
+
 export type RoleMemberCandidate = {
     id: string;
     account_no?: (string | null);
@@ -1646,6 +1705,39 @@ export type PageQaEdcParameterReadQaEdcParameterReferencesData = {
 };
 
 export type PageQaEdcParameterReadQaEdcParameterReferencesResponse = (QaEdcParameterReferenceResponse);
+
+export type PageQaInspectionQueryReadInspectorsResponse = (Array<QaInspector>);
+
+export type PageQaInspectionQueryReadQaInspectionsData = {
+    createdFrom?: (string | null);
+    createdTo?: (string | null);
+    inspectionCode?: string;
+    inspector?: string;
+    judgedFrom?: (string | null);
+    judgedTo?: (string | null);
+    lot?: string;
+    lotExact?: boolean;
+    partExact?: boolean;
+    partno?: string;
+    reviewedFrom?: (string | null);
+    reviewedTo?: (string | null);
+    statuses?: Array<('T' | 'F' | 'pending' | 'R')>;
+    wo?: string;
+};
+
+export type PageQaInspectionQueryReadQaInspectionsResponse = (QaInspectionReport);
+
+export type PageQaInspectionQueryReadSheetDetailsData = {
+    linkIds: Array<(string)>;
+};
+
+export type PageQaInspectionQueryReadSheetDetailsResponse = (Array<QaSheetDetail>);
+
+export type PageQaInspectionQueryReadSheetDetailData = {
+    linkId: string;
+};
+
+export type PageQaInspectionQueryReadSheetDetailResponse = (QaSheetDetail);
 
 export type PageSystemMenusReadMenusData = {
     limit?: number;
