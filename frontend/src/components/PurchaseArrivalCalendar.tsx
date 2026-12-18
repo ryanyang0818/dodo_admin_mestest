@@ -48,6 +48,7 @@ function fullMonth(date: Date) {
 export function PurchaseArrivalCalendar() {
   const [range, setRange] = useState(monthToDate)
   const [draft, setDraft] = useState(range)
+  const [itemFilter, setItemFilter] = useState("")
   const [calendarVersion, setCalendarVersion] = useState(0)
   const [selected, setSelected] = useState<Arrival | null>(null)
   // null 表示全選，空集合表示全部取消。指定單別時跨月沿用勾選結果。
@@ -71,6 +72,17 @@ export function PurchaseArrivalCalendar() {
     staleTime: 0,
     refetchOnWindowFocus: false,
   })
+  const prefixes = itemFilter
+    .toUpperCase()
+    .split(/[,，]/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+  const matching = prefixes.length
+    ? data.filter((row) => {
+        const item = row.item?.trim().toUpperCase()
+        return prefixes.some((prefix) => item?.startsWith(prefix))
+      })
+    : data
   const slips = new Map<string, { name: string; count: number }>()
   for (const row of data) {
     const code = slipCode(row)
@@ -80,14 +92,18 @@ export function PurchaseArrivalCalendar() {
   }
   const codes = [...slips.keys()].sort()
   const visible =
-    checked === null ? data : data.filter((row) => checked.has(slipCode(row)))
+    checked === null
+      ? matching
+      : matching.filter((row) => checked.has(slipCode(row)))
   const events = visible.map((row) => ({
     id: `${row.po}:${row.line_no}`,
     color: slipColors[slipCode(row)] ?? "#475569",
     extendedProps: { row },
     start: row.arrival,
     allDay: true,
-    title: [row.po, row.line_no, row.item_name || row.item].join(" · "),
+    title: [row.po, row.line_no, row.item, row.item_name]
+      .filter(Boolean)
+      .join(" · "),
   }))
   return (
     <section className="flex min-w-0 flex-col gap-4">
@@ -128,6 +144,17 @@ export function PurchaseArrivalCalendar() {
             aria-label="預計到貨迄日"
             value={draft.end}
             onChange={(e) => setDraft({ ...draft, end: e.target.value })}
+          />
+        </label>
+        <label htmlFor="arrival-item" className="flex flex-col gap-1">
+          料號前綴
+          <Input
+            id="arrival-item"
+            type="search"
+            className="w-64"
+            placeholder="多個料號前綴以逗號分隔"
+            value={itemFilter}
+            onChange={(e) => setItemFilter(e.target.value)}
           />
         </label>
         <Button disabled={isFetching} type="submit">
@@ -234,7 +261,10 @@ export function PurchaseArrivalCalendar() {
                   <div className="truncate font-medium">
                     {row.po} · {row.line_no}
                   </div>
-                  <div className="truncate">{row.item_name || row.item}</div>
+                  <div className="truncate rounded-sm bg-amber-100 px-1 font-mono font-semibold text-amber-950">
+                    {row.item}
+                  </div>
+                  <div className="truncate text-white">{row.item_name}</div>
                 </div>
               )
             }}

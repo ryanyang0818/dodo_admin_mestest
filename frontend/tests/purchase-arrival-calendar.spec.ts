@@ -88,6 +88,31 @@ test("採購單別預設只選 3201，複選不重新撈取 ERP", async ({ page 
   expect(queries).toHaveLength(1)
 })
 
+test("料號與料名分開顯示，支援多個料號前綴", async ({ page }) => {
+  const queries = await openCalendar(
+    page,
+    ["RM-01", "UG-02", "XRM-03"].map((item, index) => ({
+      po: "3201-A",
+      line_no: index + 1,
+      arrival: `2027-12-0${index + 1}`,
+      item,
+      item_name: `原料${index + 1}`,
+    })),
+  )
+  const events = page.locator(".fc-event")
+  const search = page.getByLabel("料號前綴")
+  await search.fill(" rm-, UG， ,")
+  await expect(events).toHaveCount(2)
+  await expect(events.first().getByText("RM-01", { exact: true })).toBeVisible()
+  await expect(events.first().getByText("原料1", { exact: true })).toBeVisible()
+  await search.fill("UG，XRM")
+  await expect(events).toHaveCount(2)
+  await expect(events.first()).toContainText("UG-02")
+  await search.clear()
+  await expect(events).toHaveCount(3)
+  expect(queries).toHaveLength(1)
+})
+
 test("採購月曆跨月查整月，同月保留手動區間", async ({ page }) => {
   const queries = await openCalendar(page)
   const start = page.getByLabel("預計到貨起日")
