@@ -15,7 +15,7 @@ import {
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { GripVertical } from "lucide-react"
-import { type FormEvent, useId, useState } from "react"
+import { type FormEvent, lazy, Suspense, useId, useState } from "react"
 import { toast } from "sonner"
 import { ApiError, type ErpWoDetail, PageErpWoReadonlyService } from "@/client"
 import { PageHeader } from "@/components/Common/PageHeader"
@@ -57,6 +57,7 @@ type OrderPlacement = {
   onEdit: (order: BoardOrder) => void
   onMove: (wo: string, stationId: string | null) => void
 }
+const WhiteboardCalendar = lazy(() => import("./WhiteboardCalendar"))
 const WORK_ORDER_DRAG_TYPE = "application/x-production-whiteboard-order"
 
 function WorkOrderArea({
@@ -464,6 +465,9 @@ export function ProductionWhiteboard() {
           </div>
         </details>
       </div>
+      <Suspense fallback={<p>載入日曆中…</p>}>
+        <WhiteboardCalendar />
+      </Suspense>
       <Dialog
         open={editing !== null}
         onOpenChange={(open) => {
