@@ -18,6 +18,7 @@ import { MesInspectionQuery } from "@/components/MesInspectionQuery/MesInspectio
 import { MesUserView } from "@/components/MesUser/MesUserView"
 import { MesWoReport } from "@/components/MesWoReport/MesWoReport"
 import { MesWorkReport } from "@/components/MesWorkReport/MesWorkReport"
+import { PurchaseArrivalCalendar } from "@/components/PurchaseArrivalCalendar"
 import { ProductionWhiteboard } from "@/components/ProductionWhiteboard/ProductionWhiteboard"
 import { RoleReport } from "@/components/RoleReport/RoleReport"
 import { RoleManagement } from "@/components/Roles/RoleManagement"
@@ -89,6 +90,9 @@ export const tabRegistry: Record<TabKey, TabDefinition> = {
   },
   "production.whiteboard": {
     component: ProductionWhiteboard,
+  },
+  "purchase.arrival-calendar": {
+    component: PurchaseArrivalCalendar,
   },
   "erp.slip-readonly": {
     component: ErpSlipReadonly,
