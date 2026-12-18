@@ -57,7 +57,7 @@ type OrderPlacement = {
   onEdit: (order: BoardOrder) => void
   onMove: (wo: string, stationId: string | null) => void
 }
-const WhiteboardCalendar = lazy(() => import("./WhiteboardCalendar"))
+const CalendarView = lazy(() => import("@/components/Common/CalendarView"))
 const WORK_ORDER_DRAG_TYPE = "application/x-production-whiteboard-order"
 
 function WorkOrderArea({
@@ -466,7 +466,7 @@ export function ProductionWhiteboard() {
         </details>
       </div>
       <Suspense fallback={<p>載入日曆中…</p>}>
-        <WhiteboardCalendar />
+        <CalendarView />
       </Suspense>
       <Dialog
         open={editing !== null}

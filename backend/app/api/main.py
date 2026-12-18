@@ -4,6 +4,7 @@ from app.api.routes import (
     dev_switch_user,
     qa_edc_group,
     qa_inspection_query,
+    qa_inspection_pivot,
     qa_edc_parameter,
     erp_item_readonly,
     bulletins,
@@ -12,6 +13,7 @@ from app.api.routes import (
     erp_menu_readonly,
     erp_slip_readonly,
     erp_wo_readonly,
+    purchase_arrivals,
     wo_tracking,
     hello,
     items,
@@ -37,6 +39,7 @@ api_router = APIRouter()
 api_router.include_router(dev_switch_user.router)
 api_router.include_router(qa_edc_group.router)
 api_router.include_router(qa_inspection_query.router)
+api_router.include_router(qa_inspection_pivot.router)
 api_router.include_router(qa_edc_parameter.router)
 api_router.include_router(wo_tracking.router)
 api_router.include_router(erp_item_readonly.router)
@@ -62,6 +65,7 @@ api_router.include_router(database_tt_dictionary.router)
 api_router.include_router(erp_menu_readonly.router)
 api_router.include_router(erp_slip_readonly.router)
 api_router.include_router(erp_wo_readonly.router)
+api_router.include_router(purchase_arrivals.router)
 api_router.include_router(test.router)
 api_router.include_router(hello.router)
 

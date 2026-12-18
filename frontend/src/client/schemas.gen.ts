@@ -5820,6 +5820,94 @@ export const QaMeasurementSchema = {
     title: 'QaMeasurement'
 } as const;
 
+export const QaPivotRowSchema = {
+    properties: {
+        qc_no: {
+            type: 'string',
+            title: 'Qc No'
+        },
+        insp_no: {
+            type: 'string',
+            title: 'Insp No'
+        },
+        insp_name: {
+            type: 'string',
+            title: 'Insp Name'
+        },
+        partno: {
+            type: 'string',
+            title: 'Partno'
+        },
+        inspector: {
+            type: 'string',
+            title: 'Inspector'
+        },
+        reviewer: {
+            type: 'string',
+            title: 'Reviewer'
+        },
+        judge: {
+            type: 'string',
+            title: 'Judge'
+        },
+        verdict: {
+            type: 'string',
+            title: 'Verdict'
+        },
+        created: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Created'
+        },
+        reviewed: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Reviewed'
+        },
+        judged: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Judged'
+        },
+        inspection_date: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Inspection Date'
+        }
+    },
+    type: 'object',
+    required: ['qc_no', 'insp_no', 'insp_name', 'partno', 'inspector', 'reviewer', 'judge', 'verdict', 'created', 'reviewed', 'judged', 'inspection_date'],
+    title: 'QaPivotRow'
+} as const;
+
 export const QaSheetDetailSchema = {
     properties: {
         route: {

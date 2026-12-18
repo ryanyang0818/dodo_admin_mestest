@@ -887,6 +887,21 @@ export type QaMeasurement = {
     qc_data: (string | null);
 };
 
+export type QaPivotRow = {
+    qc_no: string;
+    insp_no: string;
+    insp_name: string;
+    partno: string;
+    inspector: string;
+    reviewer: string;
+    judge: string;
+    verdict: string;
+    created: (string | null);
+    reviewed: (string | null);
+    judged: (string | null);
+    inspection_date: (string | null);
+};
+
 export type QaSheetDetail = {
     route: (string | null);
     route_version: (string | null);
@@ -1705,6 +1720,15 @@ export type PageQaEdcParameterReadQaEdcParameterReferencesData = {
 };
 
 export type PageQaEdcParameterReadQaEdcParameterReferencesResponse = (QaEdcParameterReferenceResponse);
+
+export type PageQaInspectionPivotReadQaInspectionPivotData = {
+    basis?: 'created' | 'reviewed' | 'judged';
+    dateFrom?: (string | null);
+    dateTo?: (string | null);
+    statuses?: Array<('T' | 'F' | 'pending' | 'R')>;
+};
+
+export type PageQaInspectionPivotReadQaInspectionPivotResponse = (Array<QaPivotRow>);
 
 export type PageQaInspectionQueryReadInspectorsResponse = (Array<QaInspector>);
 

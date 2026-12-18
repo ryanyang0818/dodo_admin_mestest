@@ -1,7 +1,4 @@
-import { QaInspectionQuery } from "@/components/QaInspectionQuery/QaInspectionQuery"
 import type { ComponentType } from "react"
-import { QaEdcGroup } from "@/components/QaEdcGroup/QaEdcGroup"
-import { QaEdcParameter } from "@/components/QaEdcParameter/QaEdcParameter"
 import { AdminView } from "@/components/Admin/AdminView"
 import { BulletinManager } from "@/components/Bulletins/BulletinManager"
 import { DashboardView } from "@/components/Dashboard/DashboardView"
@@ -18,8 +15,12 @@ import { MesInspectionQuery } from "@/components/MesInspectionQuery/MesInspectio
 import { MesUserView } from "@/components/MesUser/MesUserView"
 import { MesWoReport } from "@/components/MesWoReport/MesWoReport"
 import { MesWorkReport } from "@/components/MesWorkReport/MesWorkReport"
-import { PurchaseArrivalCalendar } from "@/components/PurchaseArrivalCalendar"
 import { ProductionWhiteboard } from "@/components/ProductionWhiteboard/ProductionWhiteboard"
+import { PurchaseArrivalCalendar } from "@/components/PurchaseArrivalCalendar"
+import { QaEdcGroup } from "@/components/QaEdcGroup/QaEdcGroup"
+import { QaEdcParameter } from "@/components/QaEdcParameter/QaEdcParameter"
+import { QaInspectionPivot } from "@/components/QaInspectionPivot/QaInspectionPivot"
+import { QaInspectionQuery } from "@/components/QaInspectionQuery/QaInspectionQuery"
 import { RoleReport } from "@/components/RoleReport/RoleReport"
 import { RoleManagement } from "@/components/Roles/RoleManagement"
 import type { TabKey } from "@/components/TabHeader/types"
@@ -36,6 +37,7 @@ type TabDefinition = {
 // 頁籤種類對照表：Menu API key → 前端內容元件。
 export const tabRegistry: Record<TabKey, TabDefinition> = {
   "qa.inspection_query": { component: QaInspectionQuery },
+  "qa.inspection_pivot": { component: QaInspectionPivot },
   "qa.edc_group": { component: QaEdcGroup },
   "qa.edc_parameter": { component: QaEdcParameter },
   "erp.item-readonly": { component: ErpItemReadonly },
