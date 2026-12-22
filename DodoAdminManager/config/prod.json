@@ -1,0 +1,19 @@
+{
+  "Backend": {
+    "Directory": "backend",
+    "Executable": ".venv\\Scripts\\python.exe",
+    "Arguments": "-m fastapi dev app\\main.py",
+    "Host": "0.0.0.0",
+    "Port": 8018,
+    "AutoStart": true
+  },
+  "Frontend": {
+    "Directory": ".",
+    "Executable": "bun.exe",
+    "Arguments": "run dev --configLoader runner",
+    "Host": "0.0.0.0",
+    "Port": 5173,
+    "AutoStart": true
+  },
+  "TimeoutSeconds": 30
+}

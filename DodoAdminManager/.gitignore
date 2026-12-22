@@ -1,0 +1,8 @@
+/config/test.json
+/config/manager.json
+/logs/
+*.tmp
+*.bak
+!DodoAdminManager.exe
+
+/tests/out/
