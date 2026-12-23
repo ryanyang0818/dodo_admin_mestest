@@ -4,6 +4,7 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -19,6 +20,18 @@ router = APIRouter(
 )
 
 
+public_router = APIRouter(prefix="/public", tags=["public-purchase-arrivals"])
+
+
+class PublicArrival(BaseModel):
+    po: str
+    line_no: int
+    arrival: date
+    item: str | None
+    item_name: str | None
+    slip_name: str | None
+
+
 def _read(connection: Connection, sql: str):
     try:
         rows = connection.exec_driver_sql(wrapOpenQuery(sql)).mappings().all()
@@ -27,11 +40,18 @@ def _read(connection: Connection, sql: str):
     return [{key.lower(): value for key, value in row.items()} for row in rows]
 
 
+@public_router.get("/purchase-arrivals", response_model=list[PublicArrival])
 @router.get("/report")
-def read_arrivals(start: date, end: date, connection: TtConnectionDep):
+def read_arrivals(
+    start: date,
+    end: date,
+    connection: TtConnectionDep,
+    received_zero: bool = False,
+    delivery_zero: bool = False,
+):
     if start > end:
         raise HTTPException(422, "起日不可晚於迄日")
-    # OPENQUERY 無法傳入繫結變數，只插入已驗證日期的 ISO 字串。
+    # OPENQUERY 無法傳入繫結變數，只插入已驗證日期與固定條件。
     rows = _read(
         connection,
         f"""
@@ -47,6 +67,8 @@ def read_arrivals(start: date, end: date, connection: TtConnectionDep):
         WHERE d.pmn34 >= DATE '{start.isoformat()}'
           AND d.pmn34 < DATE '{end.isoformat()}' + 1
           AND (h.pmm18 IS NULL OR h.pmm18 <> 'X')
+          {"AND NVL(d.pmn53, 0) = 0" if received_zero else ""}
+          {"AND NVL(d.pmn50, 0) = 0" if delivery_zero else ""}
           AND ROWNUM <= 5001
         ORDER BY d.pmn34, d.pmn01, d.pmn02
     """,

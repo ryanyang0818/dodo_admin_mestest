@@ -66,6 +66,7 @@ api_router.include_router(erp_menu_readonly.router)
 api_router.include_router(erp_slip_readonly.router)
 api_router.include_router(erp_wo_readonly.router)
 api_router.include_router(purchase_arrivals.router)
+api_router.include_router(purchase_arrivals.public_router)
 api_router.include_router(test.router)
 api_router.include_router(hello.router)
 
